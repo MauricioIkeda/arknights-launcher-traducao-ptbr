@@ -15,6 +15,7 @@ import 'models/translation_manifest.dart';
 import 'services/app_update_service.dart';
 import 'services/diagnostic_service.dart';
 import 'services/download_service.dart';
+import 'services/first_boot_progress_parser.dart';
 import 'services/game_discovery_service.dart';
 import 'services/game_launch_service.dart';
 import 'services/installation_service.dart';
@@ -35,6 +36,7 @@ enum LauncherStatus {
   repairing,
   completed,
   removing,
+  preparingFirstLaunch,
   error,
 }
 
@@ -68,8 +70,11 @@ class LauncherController extends ChangeNotifier {
   final DiagnosticService diagnostics;
 
   LauncherStatus status = LauncherStatus.starting;
-  String appVersion = '1.0.2';
+  String appVersion = '1.0.3';
   Timer? _firstBootTimer;
+  Timer? _firstBootClockTimer;
+  String firstLaunchStage = '';
+  int firstLaunchElapsedSeconds = 0;
   String? gameDirectory;
   LoadedTranslationManifest? loadedManifest;
   AppUpdateManifest? availableLauncherUpdate;
@@ -98,7 +103,13 @@ class LauncherController extends ChangeNotifier {
       status == LauncherStatus.installing ||
       status == LauncherStatus.updating ||
       status == LauncherStatus.repairing ||
-      status == LauncherStatus.removing;
+      status == LauncherStatus.removing ||
+      status == LauncherStatus.preparingFirstLaunch;
+
+  bool get isFirstLaunchPending =>
+      translationIsCurrent &&
+      gameDirectory != null &&
+      !_hasInteropCache(gameDirectory!);
 
   bool get hasValidGameDir =>
       gameDirectory != null && discovery.isValidGameDir(gameDirectory);
@@ -136,7 +147,7 @@ class LauncherController extends ChangeNotifier {
       final info = await PackageInfo.fromPlatform();
       appVersion = info.version;
     } catch (_) {
-      appVersion = '1.0.0';
+      appVersion = '1.0.3';
     }
 
     try {
@@ -184,6 +195,7 @@ class LauncherController extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    _cancelFirstBootMonitors();
     gameDirectory = normalized;
     errorMessage = null;
     infoBanner = null;
@@ -258,6 +270,7 @@ class LauncherController extends ChangeNotifier {
       return;
     }
 
+    _cancelFirstBootMonitors();
     errorMessage = null;
     infoBanner = null;
     status = LauncherStatus.preparing;
@@ -364,8 +377,7 @@ class LauncherController extends ChangeNotifier {
     final dir = gameDirectory;
     if (dir == null || isBusy) return;
 
-    _firstBootTimer?.cancel();
-    _firstBootTimer = null;
+    _cancelFirstBootMonitors();
     errorMessage = null;
     infoBanner = null;
     status = LauncherStatus.removing;
@@ -420,16 +432,53 @@ class LauncherController extends ChangeNotifier {
     p.join(gameDir, 'BepInEx', 'interop', 'Assembly-CSharp.dll'),
   ).existsSync();
 
-  void _startFirstBootMonitor(String gameDir) {
+  void _cancelFirstBootMonitors() {
     _firstBootTimer?.cancel();
-    var ticks = 0;
-    final logFile = File(p.join(gameDir, 'BepInEx', 'LogOutput.log'));
+    _firstBootTimer = null;
+    _firstBootClockTimer?.cancel();
+    _firstBootClockTimer = null;
+  }
 
-    _firstBootTimer = Timer.periodic(const Duration(seconds: 4), (timer) async {
+  Future<int> _countDlls(Directory dir) async {
+    try {
+      if (!await dir.exists()) return 0;
+      var count = 0;
+      await for (final entity in dir.list(followLinks: false)) {
+        if (entity is File && entity.path.toLowerCase().endsWith('.dll')) {
+          count++;
+        }
+      }
+      return count;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  void _startFirstBootMonitor(String gameDir) {
+    _cancelFirstBootMonitors();
+    status = LauncherStatus.preparingFirstLaunch;
+    progress = 0.04;
+    firstLaunchElapsedSeconds = 0;
+    firstLaunchStage = 'Etapa 1/4: Iniciando Arknights em segundo plano...';
+    errorMessage = null;
+    infoBanner = null;
+    notifyListeners();
+
+    final logFile = File(p.join(gameDir, 'BepInEx', 'LogOutput.log'));
+    final unityLibsDir = Directory(p.join(gameDir, 'BepInEx', 'unity-libs'));
+    final interopDir = Directory(p.join(gameDir, 'BepInEx', 'interop'));
+    var ticks = 0;
+
+    _firstBootClockTimer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (status != LauncherStatus.preparingFirstLaunch) return;
+      firstLaunchElapsedSeconds++;
+      notifyListeners();
+    });
+
+    _firstBootTimer = Timer.periodic(const Duration(seconds: 2), (timer) async {
       ticks++;
-      if (ticks > 60 || gameDirectory != gameDir) {
-        timer.cancel();
-        _firstBootTimer = null;
+      if (ticks > 150 || gameDirectory != gameDir) {
+        _cancelFirstBootMonitors();
         return;
       }
 
@@ -442,56 +491,59 @@ class LauncherController extends ChangeNotifier {
         // Arquivo pode estar sendo escrito pelo BepInEx no instante da leitura.
       }
 
-      if (content.contains('Chainloader startup complete')) {
+      final unityDlls = await _countDlls(unityLibsDir);
+      final interopDlls = await _countDlls(interopDir);
+      final snap = FirstBootProgressParser.evaluate(
+        logContent: content,
+        unityLibsDllCount: unityDlls,
+        interopDllCount: interopDlls,
+      );
+
+      if (snap.progress > progress) {
+        progress = snap.progress;
+      }
+      firstLaunchStage = snap.stageLabel;
+
+      if (snap.completed) {
+        _cancelFirstBootMonitors();
+        status = LauncherStatus.completed;
+        progress = 1.0;
         infoBanner =
-            'Tradução carregada com sucesso! Abrindo a janela do Arknights...';
+            'Cache IL2CPP concluído! A janela do Arknights está abrindo — nas próximas vezes abrirá bem mais rápido.';
         notifyListeners();
-        timer.cancel();
-        _firstBootTimer = null;
         return;
       }
 
-      String? nextBanner;
-      if (content.contains('Generating interop assemblies')) {
-        nextBanner =
-            '1ª abertura (3/3): gerando cache IL2CPP em segundo plano (leva ~1–2 min sem janela; aguarde)...';
-      } else if (content.contains('Running Cpp2IL')) {
-        nextBanner =
-            '1ª abertura (2/3): analisando metadados do jogo (Cpp2IL)...';
-      } else if (content.contains('Extracting unity base libraries')) {
-        nextBanner =
-            '1ª abertura (1/3): extraindo bibliotecas Unity em segundo plano...';
+      if (firstLaunchElapsedSeconds >= 20 &&
+          !(await discovery.isGameRunning())) {
+        _cancelFirstBootMonitors();
+        status = LauncherStatus.error;
+        progress = 0;
+        errorMessage =
+            'O processo do Arknights foi encerrado antes de concluir a preparação da 1ª abertura. Se houver pouca RAM livre (outros jogos abertos), feche-os e tente novamente.';
+        notifyListeners();
+        return;
       }
 
-      if (nextBanner != null && nextBanner != infoBanner) {
-        infoBanner = nextBanner;
-        notifyListeners();
-      }
-
-      if (ticks >= 5 && !(await discovery.isGameRunning())) {
-        infoBanner =
-            'O processo do Arknights foi encerrado antes de concluir a 1ª preparação. Tente abrir novamente ou exporte o diagnóstico.';
-        notifyListeners();
-        timer.cancel();
-        _firstBootTimer = null;
-      }
+      notifyListeners();
     });
   }
 
   Future<void> launchGame() async {
     final dir = gameDirectory;
     if (dir == null) return;
-    _firstBootTimer?.cancel();
-    _firstBootTimer = null;
+    _cancelFirstBootMonitors();
     errorMessage = null;
 
     final running = await discovery.isGameRunning();
     final interopReady = _hasInteropCache(dir);
     if (running) {
-      infoBanner = interopReady
-          ? 'Arknights já está em execução.'
-          : 'Arknights já está em segundo plano preparando a 1ª inicialização da tradução (cache IL2CPP). Aguarde cerca de 2 a 3 minutos até a janela abrir — não feche o processo.';
-      notifyListeners();
+      if (!interopReady) {
+        _startFirstBootMonitor(dir);
+      } else {
+        infoBanner = 'Arknights já está em execução.';
+        notifyListeners();
+      }
       return;
     }
 
@@ -502,9 +554,6 @@ class LauncherController extends ChangeNotifier {
         details: {'coldFirstBoot': !interopReady},
       );
       if (!interopReady) {
-        infoBanner =
-            'Primeira abertura com a tradução: gerando cache IL2CPP em segundo plano (~2 a 3 min sem janela; usa bastante RAM). Aguarde — isso só acontece na 1ª vez; nas próximas abrirá rápido!';
-        notifyListeners();
         _startFirstBootMonitor(dir);
       }
     } catch (error) {
@@ -515,8 +564,7 @@ class LauncherController extends ChangeNotifier {
 
   @override
   void dispose() {
-    _firstBootTimer?.cancel();
-    _firstBootTimer = null;
+    _cancelFirstBootMonitors();
     super.dispose();
   }
 

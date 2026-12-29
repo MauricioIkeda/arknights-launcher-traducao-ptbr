@@ -736,9 +736,19 @@ class _MainPanel extends StatelessWidget {
           ? null
           : () => controller.installOrUpdate();
     } else if (controller.translationIsCurrent) {
-      primaryLabel = 'JOGAR AGORA  •  ARKNIGHTS';
-      primaryIcon = Icons.play_arrow_rounded;
-      primaryAction = controller.isBusy ? null : controller.launchGame;
+      if (controller.status == LauncherStatus.preparingFirstLaunch) {
+        primaryLabel = 'PREPARANDO 1ª ABERTURA...';
+        primaryIcon = Icons.hourglass_top_rounded;
+        primaryAction = null;
+      } else if (controller.isFirstLaunchPending) {
+        primaryLabel = 'PREPARAR E JOGAR (1ª VEZ)';
+        primaryIcon = Icons.play_arrow_rounded;
+        primaryAction = controller.isBusy ? null : controller.launchGame;
+      } else {
+        primaryLabel = 'JOGAR AGORA  •  ARKNIGHTS';
+        primaryIcon = Icons.play_arrow_rounded;
+        primaryAction = controller.isBusy ? null : controller.launchGame;
+      }
     } else {
       primaryLabel = 'INSTALAR TRADUÇÃO';
       primaryIcon = Icons.download_rounded;
@@ -859,13 +869,31 @@ class _MainPanel extends StatelessWidget {
           ],
           const SizedBox(height: 12),
           _ProgressArea(controller: controller),
-          if (controller.errorMessage != null) ...[
+          if (controller.status == LauncherStatus.preparingFirstLaunch) ...[
+            const SizedBox(height: 10),
+            const _BannerBox(
+              color: _amber,
+              icon: Icons.hourglass_top_rounded,
+              title: 'Preparando 1ª abertura — não feche o jogo',
+              body:
+                  'O Arknights está gerando o cache IL2CPP em segundo plano sem janela (leva ~2 a 3 min e pode usar bastante RAM). Isso acontece apenas nesta 1ª vez; a janela abrirá sozinha quando chegar a 100%.',
+            ),
+          ] else if (controller.errorMessage != null) ...[
             const SizedBox(height: 10),
             _BannerBox(
               color: _coral,
               icon: Icons.error_outline_rounded,
               title: 'Atenção',
               body: controller.errorMessage!,
+            ),
+          ] else if (controller.isFirstLaunchPending) ...[
+            const SizedBox(height: 10),
+            const _BannerBox(
+              color: _amber,
+              icon: Icons.info_outline_rounded,
+              title: 'Aviso de 1ª abertura (preparação única)',
+              body:
+                  'Na 1ª vez em que abrir o jogo com a tradução, ele ficará sem janela por cerca de 2 a 3 minutos gerando o cache IL2CPP (evite abrir outro jogo pesado junto). Acompanhe a barra de progresso ao vivo aqui — a partir da 2ª vez abrirá rápido!',
             ),
           ] else if (controller.infoBanner != null) ...[
             const SizedBox(height: 10),
@@ -1177,15 +1205,27 @@ class _ProgressArea extends StatelessWidget {
       LauncherStatus.repairing => 'Reparando arquivos...',
       LauncherStatus.completed => 'Tradução verificada e pronta',
       LauncherStatus.removing => 'Restaurando arquivos originais...',
+      LauncherStatus.preparingFirstLaunch =>
+        controller.firstLaunchStage.isEmpty
+            ? 'Preparando 1ª abertura...'
+            : controller.firstLaunchStage,
       LauncherStatus.error => 'Operação interrompida',
       LauncherStatus.ready =>
         controller.translationIsCurrent
             ? 'Arquivos verificados por SHA-256'
             : 'Pronto para operar',
     };
+    final elapsedMins = (controller.firstLaunchElapsedSeconds ~/ 60)
+        .toString()
+        .padLeft(2, '0');
+    final elapsedSecs = (controller.firstLaunchElapsedSeconds % 60)
+        .toString()
+        .padLeft(2, '0');
     final right = switch (controller.status) {
       LauncherStatus.verifying =>
         '${controller.verifiedFiles}/${controller.verificationTotalFiles}',
+      LauncherStatus.preparingFirstLaunch =>
+        '$pct% · $elapsedMins:$elapsedSecs',
       LauncherStatus.completed => '100%',
       LauncherStatus.error => 'ERRO',
       LauncherStatus.ready => controller.translationIsCurrent ? 'OK' : 'PRONTO',
@@ -1194,6 +1234,7 @@ class _ProgressArea extends StatelessWidget {
     final accent = switch (controller.status) {
       LauncherStatus.error => _coral,
       LauncherStatus.completed => _green,
+      LauncherStatus.preparingFirstLaunch => _amber,
       _ => _cyan,
     };
 

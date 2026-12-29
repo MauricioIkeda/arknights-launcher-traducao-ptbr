@@ -11,6 +11,7 @@ import 'package:arknights_ptbr_launcher/models/translation_manifest.dart';
 import 'package:arknights_ptbr_launcher/services/diagnostic_service.dart';
 import 'package:arknights_ptbr_launcher/services/download_service.dart';
 import 'package:arknights_ptbr_launcher/services/file_integrity_service.dart';
+import 'package:arknights_ptbr_launcher/services/first_boot_progress_parser.dart';
 import 'package:arknights_ptbr_launcher/services/game_discovery_service.dart';
 import 'package:arknights_ptbr_launcher/services/installation_service.dart';
 import 'package:arknights_ptbr_launcher/services/receipt_repository.dart';
@@ -413,5 +414,76 @@ void main() {
       InstallationService.describeUserFriendlyError(StateError('boom')),
       contains('boom'),
     );
+  });
+
+  test('FirstBootProgressParser tracks real BepInEx cold-boot stages', () {
+    final steps = [
+      FirstBootProgressParser.evaluate(
+        logContent: '',
+        unityLibsDllCount: 0,
+        interopDllCount: 0,
+      ),
+      FirstBootProgressParser.evaluate(
+        logContent: 'Extracting unity base libraries',
+        unityLibsDllCount: 33,
+        interopDllCount: 0,
+      ),
+      FirstBootProgressParser.evaluate(
+        logContent: 'Running Cpp2IL to generate dummy assemblies',
+        unityLibsDllCount: 66,
+        interopDllCount: 0,
+      ),
+      FirstBootProgressParser.evaluate(
+        logContent: 'Generating interop assemblies',
+        unityLibsDllCount: 66,
+        interopDllCount: 0,
+      ),
+      FirstBootProgressParser.evaluate(
+        logContent: 'Creating field accessors',
+        unityLibsDllCount: 66,
+        interopDllCount: 0,
+      ),
+      FirstBootProgressParser.evaluate(
+        logContent: 'Filling methods',
+        unityLibsDllCount: 66,
+        interopDllCount: 0,
+      ),
+      FirstBootProgressParser.evaluate(
+        logContent: 'Writing xref cache',
+        unityLibsDllCount: 66,
+        interopDllCount: 0,
+      ),
+      FirstBootProgressParser.evaluate(
+        logContent: 'Writing assemblies',
+        unityLibsDllCount: 66,
+        interopDllCount: 62,
+      ),
+      FirstBootProgressParser.evaluate(
+        logContent: 'Chainloader initialized',
+        unityLibsDllCount: 66,
+        interopDllCount: 124,
+      ),
+      FirstBootProgressParser.evaluate(
+        logContent: 'Chainloader startup complete',
+        unityLibsDllCount: 66,
+        interopDllCount: 124,
+      ),
+    ];
+
+    expect(steps.first.progress, closeTo(0.04, 0.001));
+    expect(steps[1].stageLabel, contains('33/66'));
+    expect(steps[7].progress, inInclusiveRange(0.70, 0.80));
+    expect(steps[7].stageLabel, contains('62/124'));
+    expect(steps[8].progress, closeTo(0.91, 0.001));
+    expect(steps.last.progress, 1.0);
+    expect(steps.last.completed, isTrue);
+
+    for (var i = 1; i < steps.length; i++) {
+      expect(
+        steps[i].progress,
+        greaterThan(steps[i - 1].progress),
+        reason: 'Progresso deve ser estritamente crescente no passo $i',
+      );
+    }
   });
 }
