@@ -630,7 +630,10 @@ def load_current_manifest(path: Path) -> dict[str, Any] | None:
     if not raw.strip():
         return None
     parsed = json.loads(raw.decode("utf-8"))
-    if isinstance(parsed, dict) and parsed.get("schemaVersion") != SCHEMA_VERSION:
+    if isinstance(parsed, dict) and (
+        parsed.get("schemaVersion") != SCHEMA_VERSION
+        or parsed.get("placeholder") is True
+    ):
         # Placeholder/legacy manifest before the first v2 publication.
         return None
     return validate_public_manifest(parsed, require_source_identity=False)
