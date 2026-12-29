@@ -1,0 +1,151 @@
+name: Release Windows launcher
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Semantic version, without the v prefix"
+        required: true
+        type: string
+      release_notes:
+        description: "Short release notes shown in the launcher"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-launcher
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: version
+        shell: pwsh
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_NOTES: ${{ inputs.release_notes }}
+        run: |
+          if ($env:EVENT_NAME -eq "workflow_dispatch") {
+            $version = $env:INPUT_VERSION
+            $notes = $env:INPUT_NOTES -replace '[\r\n]+', ' '
+          } else {
+            $version = $env:REF_NAME.TrimStart("v")
+            $notes = "Atualização do Arknights Launcher Tradução PT-BR $version."
+          }
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
+            throw "Version must use MAJOR.MINOR.PATCH."
+          }
+          $pubspecLine = Get-Content "pubspec.yaml" |
+            Where-Object { $_ -match '^version:\s*' } |
+            Select-Object -First 1
+          if ($pubspecLine -notmatch '^version:\s*(\d+\.\d+\.\d+)\+\d+\s*$') {
+            throw "pubspec.yaml must define version MAJOR.MINOR.PATCH+BUILD."
+          }
+          if ($Matches[1] -ne $version) {
+            throw "Requested version $version does not match pubspec.yaml $($Matches[1])."
+          }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          "notes=$notes" >> $env:GITHUB_OUTPUT
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: "3.44.8"
+          cache: true
+
+      - name: Test project
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Build Windows release
+        run: >
+          flutter build windows --release
+          --build-name "${{ steps.version.outputs.version }}"
+          --build-number "${{ github.run_number }}"
+
+      - name: Install Inno Setup
+        run: choco install innosetup --version=6.7.1 --no-progress --yes
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" `
+            "/DMyAppVersion=${{ steps.version.outputs.version }}" `
+            "installer\Arknights-Launcher-Traducao-PTBR.iss"
+
+      - name: Generate launcher manifest
+        shell: pwsh
+        env:
+          RELEASE_NOTES: ${{ steps.version.outputs.notes }}
+        run: |
+          $publishedAt = (Get-Date).ToUniversalTime().ToString("o")
+          python tool\generate_launcher_manifest.py `
+            --version "${{ steps.version.outputs.version }}" `
+            --installer "build\installer\Arknights-Launcher-Traducao-PTBR-Setup.exe" `
+            --repository "${{ github.repository }}" `
+            --output "assets\manifest\launcher_manifest.json" `
+            --published-at $publishedAt `
+            --release-notes $env:RELEASE_NOTES
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_NOTES: ${{ steps.version.outputs.notes }}
+        shell: pwsh
+        run: |
+          $tag = "v${{ steps.version.outputs.version }}"
+          $existing = gh release view $tag --repo "${{ github.repository }}" 2>$null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag `
+              "build\installer\Arknights-Launcher-Traducao-PTBR-Setup.exe" `
+              "assets\manifest\launcher_manifest.json" `
+              --repo "${{ github.repository }}" --clobber
+          } else {
+            gh release create $tag `
+              "build\installer\Arknights-Launcher-Traducao-PTBR-Setup.exe" `
+              "assets\manifest\launcher_manifest.json" `
+              --repo "${{ github.repository }}" `
+              --target "${{ github.sha }}" `
+              --title "Arknights Launcher Tradução PT-BR $tag" `
+              --notes $env:RELEASE_NOTES
+          }
+
+      - name: Update static launcher manifest on main
+        shell: pwsh
+        run: |
+          $savedManifest = Join-Path $env:RUNNER_TEMP "launcher_manifest.json"
+          Copy-Item "assets\manifest\launcher_manifest.json" $savedManifest
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout main
+          git pull --ff-only origin main
+          Copy-Item $savedManifest "assets\manifest\launcher_manifest.json"
+          git add "assets\manifest\launcher_manifest.json"
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) {
+            Write-Host "Launcher manifest is already current."
+            exit 0
+          }
+          git commit -m "chore: publish launcher ${{ steps.version.outputs.version }}"
+          git push origin main

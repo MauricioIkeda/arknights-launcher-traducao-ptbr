@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "version": "0.4.1-wave2-v47",
+  "game_version": "043.0.0",
+  "released_at_utc": "2026-12-28T21:36:17.511625+00:00",
+  "asset_name": "arknights-ptbr-0.4.1-wave2-v47.zip",
+  "size_bytes": 8341790,
+  "sha256": "49bac5b7ed6e530d8edea552c9aca7485fcb4131783d4356fc5f363c3bd2bd9a",
+  "file_count": 16,
+  "contents_summary": {
+    "pack": {
+      "version": "0.4.1-wave2-v47",
+      "game_version": "043.0.0",
+      "include_statuses": [
+        "approved",
+        "draft"
+      ],
+      "include_domains": [
+        "ui_i18n",
+        "table"
+      ],
+      "exact_count": 15985,
+      "context_ui_count": 3674,
+      "story_count": 0,
+      "story_lines_count": 0,
+      "regex_count": 11,
+      "skipped_stale": 0,
+      "skipped_invalid": 0,
+      "ambiguous_excluded_from_global": 72,
+      "ambiguous_excluded_from_context_ui": 6,
+      "size_bytes": 2746158,
+      "sha256": "ebf66045b1c3d355c2fd9561c0dc90a0640a05fdd25ff3e3be8dcba645e019d1"
+    },
+    "story_preview": {
+      "scenes_count": 813,
+      "active_targets": 74055,
+      "updated_from_v47": 1624,
+      "unchanged": 72431,
+      "missing_in_db": 0,
+      "validation_errors": 0,
+      "size_bytes": 30563183,
+      "sha256": "ec0458ceb94a6dbb8ea779ec4c36958b4e9545b2b41eba86132adc49a400163d"
+    }
+  },
+  "files": {
+    "ArknightsPTBR/ArknightsPTBR.Runtime.dll": {
+      "sha256": "c60f907199bd5e1dc2f26289f466de60c2041ac05e4aed6687d4bd460c6d8a58",
+      "bytes": 99328
+    },
+    "ArknightsPTBR/ptbr-pack.json": {
+      "sha256": "ebf66045b1c3d355c2fd9561c0dc90a0640a05fdd25ff3e3be8dcba645e019d1",
+      "bytes": 2746158
+    },
+    "ArknightsPTBR/ptbr-context-preview.json": {
+      "sha256": "ec0458ceb94a6dbb8ea779ec4c36958b4e9545b2b41eba86132adc49a400163d",
+      "bytes": 30563183
+    },
+    "ArknightsPTBR/ptbr-typography.json": {
+      "sha256": "6909e8698edb7a47aeebcb6761826953c93203fffbebc257cf31fcece9ee4f20",
+      "bytes": 422
+    },
+    "ArknightsPTBR/fonts/OFL-BarlowCondensed.txt": {
+      "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f",
+      "bytes": 4377
+    },
+    "ArknightsPTBR/fonts/OFL-SairaCondensed.txt": {
+      "sha256": "0e2ccc5da1dd979f08ba82bca2fb61592506a1e58d3cbfc26d904f0db71bd812",
+      "bytes": 4403
+    },
+    "ArknightsPTBR/fonts/ptbr-fonts.bundle": {
+      "sha256": "4a724fbfd0534558418771748b48843d1f6b36064bcfb27e1695dc270ab33562",
+      "bytes": 428448
+    },
+    "ArknightsPTBR/sprites/btn_char_repo.png": {
+      "sha256": "ea4d71dfad2651fb11a1f36d6616d182ea63a0d8a612d6a69a683f0ccc055e3f",
+      "bytes": 21643
+    },
+    "ArknightsPTBR/sprites/btn_friend.png": {
+      "sha256": "1be800b2c345d6e0ba2c9f512db0c0018b9adf1b30835b5f1ad0e7c9e2de1e0f",
+      "bytes": 10081
+    },
+    "ArknightsPTBR/sprites/btn_handlbook.png": {
+      "sha256": "15464bfc0675ac66966e292b1c48c57f4c5d08d5db62ffbda39609a07dca1a87",
+      "bytes": 10596
+    },
+    "ArknightsPTBR/sprites/btn_invectory.png": {
+      "sha256": "e80ae3bfef153072f41eed3ab2293566b9c463e089e1008805ea1de5da41c5bf",
+      "bytes": 7540
+    },
+    "ArknightsPTBR/sprites/btn_mission.png": {
+      "sha256": "ec659293a2b676e5dee9acb3e61941292ff5280c15704fab5bdb8b26893eaad6",
+      "bytes": 14211
+    },
+    "ArknightsPTBR/sprites/btn_recruit_advanced.png": {
+      "sha256": "c9fd4928d63cebcdfd368b7b6b30f86a453029351ba2506e2d751114f3d1ae8b",
+      "bytes": 14381
+    },
+    "ArknightsPTBR/sprites/btn_recruit_normal.png": {
+      "sha256": "05742238924f9d42baaecbfd04a80110f7a616f868f3ae98fa26e15f278a1d69",
+      "bytes": 12171
+    },
+    "ArknightsPTBR/sprites/btn_shop.png": {
+      "sha256": "f6db97584f55c4a6a93d12a0a5e1ba8d2808a6290285e5171979642f056ce618",
+      "bytes": 15579
+    },
+    "ArknightsPTBR/sprites/btn_squad.png": {
+      "sha256": "7c43ff523cc2c3d9af877f8aaf0e40a6a6c2ecd4d8703a0f4bf86d3202e8eda2",
+      "bytes": 17587
+    }
+  },
+  "download_url": "https://github.com/MauricioIkeda/arknights-launcher-traducao-ptbr/releases/download/translation-0.4.1-wave2-v47/arknights-ptbr-0.4.1-wave2-v47.zip",
+  "bepinex_url": "https://github.com/MauricioIkeda/arknights-launcher-traducao-ptbr/releases/download/translation-0.4.1-wave2-v47/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip",
+  "bepinex_sha256": "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4",
+  "bepinex_size_bytes": 34339235,
+  "unity_libs_url": "https://github.com/MauricioIkeda/arknights-launcher-traducao-ptbr/releases/download/translation-0.4.1-wave2-v47/2021.3.39.zip",
+  "unity_libs_sha256": "241633520b0aa252215efca4eced19e3f3c43aaaa083a32f801a65da0461cbb0",
+  "unity_libs_size_bytes": 1691092,
+  "release_notes": "Onda 2 V47: 15.985 UI/tabelas, 3.674 contextuais, 74.055 falas (813 cenas), fonte BarlowCondensed-Medium e 9 sprites do menu inicial."
+}
