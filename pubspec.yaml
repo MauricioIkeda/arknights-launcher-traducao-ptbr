@@ -1,7 +1,7 @@
 name: arknights_ptbr_launcher
 description: "Launcher seguro para a tradução PT-BR de Arknights (Windows)."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.12.2

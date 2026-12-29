@@ -3,8 +3,17 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
   - package-ecosystem: "pub"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
+    ignore:
+      - dependency-name: "file_picker"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "package_info_plus"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "cupertino_icons"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "path_provider"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]

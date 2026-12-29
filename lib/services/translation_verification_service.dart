@@ -89,12 +89,26 @@ class TranslationVerificationService {
         missing.add(record.relativePath);
         continue;
       }
+      // BepInEx rewrites comments/defaults inside BepInEx.cfg on first launch,
+      // so validate its presence and critical safety flags instead of raw hash.
+      if (record.relativePath.toLowerCase() == 'bepinex/config/bepinex.cfg') {
+        final cfgText = await target.readAsString();
+        final cfgOk =
+            cfgText.contains('UnityLogListening = false') &&
+            cfgText.contains(
+              'GlobalMetadataPath = BepInEx/interop-input/global-metadata-v29-norm.dat',
+            );
+        if (!cfgOk) {
+          modified.add(record.relativePath);
+        }
+        continue;
+      }
+
       // Verify critical files + manifest-pinned files strictly by SHA-256
       final isCritical =
           record.relativePath.endsWith('.dll') ||
           record.relativePath.endsWith('.json') ||
           record.relativePath.endsWith('.bundle') ||
-          record.relativePath.endsWith('.cfg') ||
           record.relativePath.endsWith('.dat') ||
           record.relativePath.endsWith('.png');
       final ok = isCritical

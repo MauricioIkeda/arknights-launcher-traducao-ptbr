@@ -83,16 +83,15 @@ class InstallationService {
       onProgress?.call('Extraindo BepInEx em área segura...', 0.15);
       await _extractZipSafely(bepinexZip, stageDir);
 
-      onProgress?.call('Extraindo bibliotecas Unity...', 0.35);
-      final unityLibsStage = Directory(
-        p.join(stageDir.path, 'BepInEx', 'unity-libs'),
+      onProgress?.call('Copiando bibliotecas Unity...', 0.35);
+      final unityLibsStage = File(
+        safePaths.resolveWithin(
+          stageDir.path,
+          'BepInEx/unity-libs/2021.3.39.zip',
+        ),
       );
-      await unityLibsStage.create(recursive: true);
-      await _extractZipSafely(
-        unityLibsZip,
-        unityLibsStage,
-        stripSingleRoot: true,
-      );
+      await unityLibsStage.parent.create(recursive: true);
+      await unityLibsZip.copy(unityLibsStage.path);
 
       onProgress?.call('Extraindo tradução PT-BR...', 0.55);
       final pluginsStage = Directory(
@@ -322,11 +321,18 @@ class InstallationService {
       );
       if (!await target.exists()) continue;
 
-      final matchesReceipt = await integrity.verifyFile(
-        target,
-        expectedSize: record.size,
-        expectedSha256: record.sha256,
-      );
+      final isMutableOwnedConfig =
+          record.relativePath.toLowerCase() == 'bepinex/config/bepinex.cfg' &&
+          (await target.readAsString()).contains(
+            'GlobalMetadataPath = $normalizedMetadataRelPath',
+          );
+      final matchesReceipt =
+          isMutableOwnedConfig ||
+          await integrity.verifyFile(
+            target,
+            expectedSize: record.size,
+            expectedSha256: record.sha256,
+          );
       if (!matchesReceipt) {
         preserved.add(record.relativePath);
         continue;
@@ -358,6 +364,24 @@ class InstallationService {
       }
     }
 
+    // Remove runtime-generated artifacts only on a clean full uninstall
+    if (preserved.isEmpty) {
+      for (final relFile in _runtimeGeneratedFiles) {
+        final file = File(safePaths.resolveWithin(canonicalGameDir, relFile));
+        if (await file.exists()) {
+          await file.delete();
+        }
+      }
+      for (final relDir in _runtimeGeneratedDirs) {
+        final dir = Directory(
+          safePaths.resolveWithin(canonicalGameDir, relDir),
+        );
+        if (await dir.exists()) {
+          await dir.delete(recursive: true);
+        }
+      }
+    }
+
     // Remove empty created directories deepest-first
     final sortedDirs = List<String>.from(receipt.createdDirectories)
       ..sort((a, b) => b.length.compareTo(a.length));
@@ -371,6 +395,18 @@ class InstallationService {
         } catch (_) {
           // Leave non-empty directories intact.
         }
+      }
+    }
+    final bepRoot = Directory(
+      safePaths.resolveWithin(canonicalGameDir, 'BepInEx'),
+    );
+    if (preserved.isEmpty && await bepRoot.exists()) {
+      try {
+        if (await bepRoot.list().isEmpty) {
+          await bepRoot.delete();
+        }
+      } catch (_) {
+        // Leave non-empty directories intact.
       }
     }
 
@@ -474,21 +510,57 @@ class InstallationService {
     }
   }
 
+  static const List<String> _runtimeGeneratedFiles = [
+    'BepInEx/LogOutput.log',
+    'BepInEx/ErrorLog.log',
+    'BepInEx/plugins/ArknightsPTBR/runtime-hits.jsonl',
+    'BepInEx/plugins/ArknightsPTBR/runtime-seen-sample.txt',
+    'BepInEx/plugins/ArknightsPTBR/runtime-story-context.jsonl',
+    'BepInEx/plugins/ArknightsPTBR/runtime-story-selftest.json',
+    'BepInEx/plugins/ArknightsPTBR/runtime-status.json',
+    'BepInEx/plugins/ArknightsPTBR/font-audit.json',
+  ];
+
+  static const List<String> _runtimeGeneratedDirs = [
+    'BepInEx/interop',
+    'BepInEx/cache',
+  ];
+
   static String _buildBepInExConfig() =>
       '''
+[Caching]
+EnableAssemblyCache = true
+
+[Harmony.Logger]
+LogChannels = Warn, Error
+
+[IL2CPP]
+UpdateInteropAssemblies = true
+UnityBaseLibrariesSource = 2021.3.39.zip
+GlobalMetadataPath = $normalizedMetadataRelPath
+ScanMethodRefs = true
+DumpDummyAssemblies = false
+IL2CPPInteropAssembliesPath = {BepInEx}
+
+[Logging]
+UnityLogListening = false
+
 [Logging.Console]
 Enabled = false
 
 [Logging.Disk]
+AppendLog = false
 Enabled = true
-WriteUnityLog = false
 LogLevels = Fatal, Error, Warning, Message, Info
+InstantFlushing = true
+ConcurrentFileLimit = 2
+WriteUnityLog = false
 
-[Logging.Unity]
-EnableLogListener = false
-
-[IL2CPP]
-GlobalMetadataPath = $normalizedMetadataRelPath
+[Preloader]
+HarmonyBackend = auto
+DumpAssemblies = false
+LoadDumpedAssemblies = false
+BreakBeforeLoadAssemblies = false
 ''';
 
   static Future<String> sha256OfFile(File file) async =>
