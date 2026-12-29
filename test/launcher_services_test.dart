@@ -282,6 +282,28 @@ void main() {
         await File(
           p.join(gameDir.path, 'BepInEx', 'LogOutput.log'),
         ).writeAsString('ok');
+        await File(
+          p.join(gameDir.path, 'BepInEx', 'ErrorLog.log'),
+        ).writeAsString('');
+        final unityLibsDir = Directory(
+          p.join(gameDir.path, 'BepInEx', 'unity-libs'),
+        );
+        await unityLibsDir.create(recursive: true);
+        await File(
+          p.join(unityLibsDir.path, 'UnityEngine.CoreModule.dll'),
+        ).writeAsBytes([3, 4]);
+        await File(
+          p.join(unityLibsDir.path, 'UnityEngine.UI.dll'),
+        ).writeAsBytes([5, 6]);
+        await File(
+          p.join(
+            gameDir.path,
+            'BepInEx',
+            'plugins',
+            'ArknightsPTBR',
+            'runtime-hits.jsonl',
+          ),
+        ).writeAsString('{}\n');
 
         // Verify current (must NOT false-positive on BepInEx.cfg comment rewrite!)
         final v1 = await verifier.verify(
@@ -300,7 +322,7 @@ void main() {
         final diagFile = File(p.join(temp.path, 'arknights-diagnostico.json'));
         await diag.exportBundle(
           destination: diagFile,
-          appVersion: '1.0.0',
+          appVersion: '1.0.2',
           gameDirectory: gameDir.path,
           manifestSource: 'Teste',
           manifest: manifest,
@@ -347,7 +369,19 @@ void main() {
           isFalse,
         );
         expect(
+          await File(p.join(gameDir.path, 'doorstop_config.ini')).exists(),
+          isFalse,
+        );
+        expect(
+          await File(p.join(gameDir.path, '.doorstop_version')).exists(),
+          isFalse,
+        );
+        expect(
           await Directory(p.join(gameDir.path, 'BepInEx')).exists(),
+          isFalse,
+        );
+        expect(
+          await Directory(p.join(gameDir.path, 'dotnet')).exists(),
           isFalse,
         );
         expect(await integrity.computeSha256(metaFile), origMetaHash);
@@ -356,4 +390,28 @@ void main() {
       }
     },
   );
+
+  test('describeUserFriendlyError explains running Arknights.exe lock', () {
+    final accessErr = const PathAccessException(
+      '0Harmony.dll',
+      OSError('Acesso negado', 5),
+    );
+    final msg1 = InstallationService.describeUserFriendlyError(accessErr);
+    expect(msg1, contains('Arknights.exe'));
+    expect(msg1, contains('Gerenciador de Tarefas'));
+
+    final sharingErr = const FileSystemException(
+      'in use',
+      'x',
+      OSError('sharing violation', 32),
+    );
+    final msg2 = InstallationService.describeUserFriendlyError(sharingErr);
+    expect(msg2, contains('Arknights.exe'));
+    expect(msg2, contains('Gerenciador de Tarefas'));
+
+    expect(
+      InstallationService.describeUserFriendlyError(StateError('boom')),
+      contains('boom'),
+    );
+  });
 }

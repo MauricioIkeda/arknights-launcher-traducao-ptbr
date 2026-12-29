@@ -27,7 +27,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
   FlutterWindow window(project);
   Win32Window::Point origin(10, 10);
   Win32Window::Size size(1160, 720);
-  if (!window.Create(L"Arknights Launcher Tradução PT-BR", origin, size)) {
+  if (!window.Create(L"Arknights Launcher Tradu\u00e7\u00e3o PT-BR", origin, size)) {
     return EXIT_FAILURE;
   }
   window.SetQuitOnClose(true);

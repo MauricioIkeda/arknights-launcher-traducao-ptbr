@@ -397,16 +397,18 @@ class InstallationService {
         }
       }
     }
-    final bepRoot = Directory(
-      safePaths.resolveWithin(canonicalGameDir, 'BepInEx'),
-    );
-    if (preserved.isEmpty && await bepRoot.exists()) {
-      try {
-        if (await bepRoot.list().isEmpty) {
-          await bepRoot.delete();
+    for (final emptyDirRel in const ['BepInEx/plugins', 'BepInEx', 'dotnet']) {
+      final emptyDir = Directory(
+        safePaths.resolveWithin(canonicalGameDir, emptyDirRel),
+      );
+      if (preserved.isEmpty && await emptyDir.exists()) {
+        try {
+          if (await emptyDir.list().isEmpty) {
+            await emptyDir.delete();
+          }
+        } catch (_) {
+          // Leave non-empty directories intact.
         }
-      } catch (_) {
-        // Leave non-empty directories intact.
       }
     }
 
@@ -524,7 +526,23 @@ class InstallationService {
   static const List<String> _runtimeGeneratedDirs = [
     'BepInEx/interop',
     'BepInEx/cache',
+    'BepInEx/unity-libs',
+    'BepInEx/interop-input',
+    'BepInEx/config',
   ];
+
+  static String describeUserFriendlyError(Object error) {
+    if (error is PathAccessException) {
+      return 'Não foi possível acessar ou remover um arquivo porque o Arknights ainda está em execução (ele pode estar rodando em segundo plano no Gerenciador de Tarefas preparando a tradução). Encerre o processo Arknights.exe no Gerenciador de Tarefas e tente novamente.';
+    }
+    if (error is FileSystemException) {
+      final code = error.osError?.errorCode;
+      if (code == 5 || code == 32) {
+        return 'Não foi possível acessar ou remover um arquivo porque o Arknights ainda está em execução (ele pode estar rodando em segundo plano no Gerenciador de Tarefas preparando a tradução). Encerre o processo Arknights.exe no Gerenciador de Tarefas e tente novamente.';
+      }
+    }
+    return error.toString();
+  }
 
   static String _buildBepInExConfig() =>
       '''

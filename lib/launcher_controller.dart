@@ -1,7 +1,9 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path/path.dart' as p;
 
 import 'core/app_paths.dart';
 import 'core/launcher_log.dart';
@@ -66,7 +68,8 @@ class LauncherController extends ChangeNotifier {
   final DiagnosticService diagnostics;
 
   LauncherStatus status = LauncherStatus.starting;
-  String appVersion = '1.0.0';
+  String appVersion = '1.0.2';
+  Timer? _firstBootTimer;
   String? gameDirectory;
   LoadedTranslationManifest? loadedManifest;
   AppUpdateManifest? availableLauncherUpdate;
@@ -351,7 +354,7 @@ class LauncherController extends ChangeNotifier {
         'install_failed',
         details: {'error': error.toString()},
       );
-      errorMessage = error.toString();
+      errorMessage = InstallationService.describeUserFriendlyError(error);
       status = LauncherStatus.error;
       notifyListeners();
     }
@@ -361,9 +364,24 @@ class LauncherController extends ChangeNotifier {
     final dir = gameDirectory;
     if (dir == null || isBusy) return;
 
+    _firstBootTimer?.cancel();
+    _firstBootTimer = null;
     errorMessage = null;
     infoBanner = null;
     status = LauncherStatus.removing;
+    progress = 0.1;
+    notifyListeners();
+
+    final running = await discovery.isGameRunning();
+    if (running) {
+      errorMessage =
+          'O Arknights ainda está em execução (pode estar aberto em segundo plano no Gerenciador de Tarefas preparando a 1ª inicialização). Encerre o processo Arknights.exe no Gerenciador de Tarefas e tente novamente.';
+      status = LauncherStatus.error;
+      progress = 0;
+      notifyListeners();
+      return;
+    }
+
     progress = 0.3;
     notifyListeners();
 
@@ -392,22 +410,114 @@ class LauncherController extends ChangeNotifier {
         error: error,
         stackTrace: stackTrace,
       );
-      errorMessage = error.toString();
+      errorMessage = InstallationService.describeUserFriendlyError(error);
       status = LauncherStatus.error;
       notifyListeners();
     }
   }
 
+  bool _hasInteropCache(String gameDir) => File(
+    p.join(gameDir, 'BepInEx', 'interop', 'Assembly-CSharp.dll'),
+  ).existsSync();
+
+  void _startFirstBootMonitor(String gameDir) {
+    _firstBootTimer?.cancel();
+    var ticks = 0;
+    final logFile = File(p.join(gameDir, 'BepInEx', 'LogOutput.log'));
+
+    _firstBootTimer = Timer.periodic(const Duration(seconds: 4), (timer) async {
+      ticks++;
+      if (ticks > 60 || gameDirectory != gameDir) {
+        timer.cancel();
+        _firstBootTimer = null;
+        return;
+      }
+
+      var content = '';
+      try {
+        if (await logFile.exists()) {
+          content = await logFile.readAsString();
+        }
+      } catch (_) {
+        // Arquivo pode estar sendo escrito pelo BepInEx no instante da leitura.
+      }
+
+      if (content.contains('Chainloader startup complete')) {
+        infoBanner =
+            'Tradução carregada com sucesso! Abrindo a janela do Arknights...';
+        notifyListeners();
+        timer.cancel();
+        _firstBootTimer = null;
+        return;
+      }
+
+      String? nextBanner;
+      if (content.contains('Generating interop assemblies')) {
+        nextBanner =
+            '1ª abertura (3/3): gerando cache IL2CPP em segundo plano (leva ~1–2 min sem janela; aguarde)...';
+      } else if (content.contains('Running Cpp2IL')) {
+        nextBanner =
+            '1ª abertura (2/3): analisando metadados do jogo (Cpp2IL)...';
+      } else if (content.contains('Extracting unity base libraries')) {
+        nextBanner =
+            '1ª abertura (1/3): extraindo bibliotecas Unity em segundo plano...';
+      }
+
+      if (nextBanner != null && nextBanner != infoBanner) {
+        infoBanner = nextBanner;
+        notifyListeners();
+      }
+
+      if (ticks >= 5 && !(await discovery.isGameRunning())) {
+        infoBanner =
+            'O processo do Arknights foi encerrado antes de concluir a 1ª preparação. Tente abrir novamente ou exporte o diagnóstico.';
+        notifyListeners();
+        timer.cancel();
+        _firstBootTimer = null;
+      }
+    });
+  }
+
   Future<void> launchGame() async {
     final dir = gameDirectory;
     if (dir == null) return;
+    _firstBootTimer?.cancel();
+    _firstBootTimer = null;
+    errorMessage = null;
+
+    final running = await discovery.isGameRunning();
+    final interopReady = _hasInteropCache(dir);
+    if (running) {
+      infoBanner = interopReady
+          ? 'Arknights já está em execução.'
+          : 'Arknights já está em segundo plano preparando a 1ª inicialização da tradução (cache IL2CPP). Aguarde cerca de 2 a 3 minutos até a janela abrir — não feche o processo.';
+      notifyListeners();
+      return;
+    }
+
     try {
       await gameLaunch.launchGame(dir);
-      await diagnostics.recordEvent('game_launched');
+      await diagnostics.recordEvent(
+        'game_launched',
+        details: {'coldFirstBoot': !interopReady},
+      );
+      if (!interopReady) {
+        infoBanner =
+            'Primeira abertura com a tradução: gerando cache IL2CPP em segundo plano (~2 a 3 min sem janela; usa bastante RAM). Aguarde — isso só acontece na 1ª vez; nas próximas abrirá rápido!';
+        notifyListeners();
+        _startFirstBootMonitor(dir);
+      }
     } catch (error) {
       errorMessage = 'Não foi possível iniciar o jogo: $error';
       notifyListeners();
     }
+  }
+
+  @override
+  void dispose() {
+    _firstBootTimer?.cancel();
+    _firstBootTimer = null;
+    super.dispose();
   }
 
   Future<void> installLauncherUpdate() async {
