@@ -1,25 +1,25 @@
 {
   "schemaVersion": 2,
-  "translationVersion": "ak-auto-20261229-213458-1a36a5dc1f17",
-  "publishedAt": "2026-12-29T21:34:58Z",
+  "translationVersion": "ak-auto-20261229-220210-d65671ce3b71",
+  "publishedAt": "2026-12-29T22:02:10Z",
   "gameVersion": "043.0.0",
-  "releaseNotes": "Onda editorial V56: História Principal Capítulos 0 a 5 (5.790 linhas), guias (829/829), tutoriais jogáveis e descrições de fases (Cap. 0–5, Suprimentos e Aniquilação) em 100%, mais catálogo de locutores AVG expandido de 58 para 99 papéis genéricos (+108 traduções validadas).",
+  "releaseNotes": "Fecha o Arco 1 completo (Capítulos 0 a 8 e guias em 100% dos textos ativos) e todas as fases da Campanha Principal 0-8 no mapa; adiciona 9.118 traduções exatas via memória de tradução em tabelas e interface; corrige 4 ajustes de espaçamento/pontuação no Arco 1; promove 21.619 traduções aprovadas sem erros ou avisos de QA (total de 23.309 aprovadas e 135.242 traduções válidas).",
   "packages": {
     "translation": {
-      "fileName": "arknights-ptbr-ak-auto-20261229-213458-1a36a5dc1f17.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-213458-1a36a5dc1f17/arknights-ptbr-ak-auto-20261229-213458-1a36a5dc1f17.zip",
-      "size": 8923179,
-      "sha256": "a7ab880ecd30491c2d79afe7370147f0c9cf87ba62b231e5f8f33e413626f838"
+      "fileName": "arknights-ptbr-ak-auto-20261229-220210-d65671ce3b71.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-220210-d65671ce3b71/arknights-ptbr-ak-auto-20261229-220210-d65671ce3b71.zip",
+      "size": 8943295,
+      "sha256": "05b3003e402f59f1960488bef39016551b6914c1674dcf6691571c947161671d"
     },
     "bepinex": {
       "fileName": "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-213458-1a36a5dc1f17/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-220210-d65671ce3b71/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
       "size": 34339235,
       "sha256": "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4"
     },
     "unityLibs": {
       "fileName": "2021.3.39.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-213458-1a36a5dc1f17/2021.3.39.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-220210-d65671ce3b71/2021.3.39.zip",
       "size": 1691092,
       "sha256": "241633520b0aa252215efca4eced19e3f3c43aaaa083a32f801a65da0461cbb0"
     }
@@ -27,7 +27,7 @@
   "files": {
     "ArknightsPTBR/ArknightsPTBR.Runtime.dll": {
       "size": 104960,
-      "sha256": "f09c4064f9d9db50b0274e601eaafeff74ef17c310b36ab93968dd5da276396e"
+      "sha256": "804a8ebbbaf35556e2680ed949c20889bf1416f32f607360e6a5bbe9d7b7449a"
     },
     "ArknightsPTBR/fonts/OFL-BarlowCondensed.txt": {
       "size": 4377,
@@ -42,12 +42,12 @@
       "sha256": "4a724fbfd0534558418771748b48843d1f6b36064bcfb27e1695dc270ab33562"
     },
     "ArknightsPTBR/ptbr-context-preview.json": {
-      "size": 31902686,
-      "sha256": "c6566f52d611abec8fc76c71570801a3e525d82b961baaf8ab5ce438b12421cd"
+      "size": 31999979,
+      "sha256": "0a04d4d5228d6069de1e8c1cc6729e5d13b428bb8d3552795767d429888bbd87"
     },
     "ArknightsPTBR/ptbr-pack.json": {
-      "size": 3099052,
-      "sha256": "ad8906fd3ed0306e76440fb4a6a4426be1df142158393d2fb328c7c1f9f6987a"
+      "size": 3123680,
+      "sha256": "bbba5c19f5d554a0cb6c4a89196f4e0b7a7eca62b299363f349cf483ac80da2e"
     },
     "ArknightsPTBR/ptbr-typography.json": {
       "size": 422,
@@ -162,5 +162,5 @@
       "sha256": "074b4a7220a78482e1165e35457906a6f3fd0213edc90ac2aa035b1f31839cf0"
     }
   },
-  "sourceHash": "1a36a5dc1f176b1a103d4ef26b3edbccf4c55c19d94bc7a16477d3a8d9886d0e"
+  "sourceHash": "d65671ce3b711bfdf1b836f2295d981f1a1a6b5219400f4734c8cf933827cd85"
 }
