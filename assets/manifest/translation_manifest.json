@@ -1,25 +1,25 @@
 {
   "schemaVersion": 2,
-  "translationVersion": "ak-auto-20261229-042620-933140b8aaea",
-  "publishedAt": "2026-12-29T04:26:20Z",
+  "translationVersion": "ak-auto-20261229-213458-1a36a5dc1f17",
+  "publishedAt": "2026-12-29T21:34:58Z",
   "gameVersion": "043.0.0",
-  "releaseNotes": "Onda editorial V55 e runtime v0.4.2: escolhas do Doutor traduzidas em contexto, catálogo isolado de locutores AVG (Médica, Mulher, Homem; sem colisões com codinomes como Mint/Dusk/April/May/Scout), pacote de histórias exportado direto do banco canônico (corrige trechos em inglês no 0-1) e Prólogo + Capítulo 0 em 100%.",
+  "releaseNotes": "Onda editorial V56: História Principal Capítulos 0 a 5 (5.790 linhas), guias (829/829), tutoriais jogáveis e descrições de fases (Cap. 0–5, Suprimentos e Aniquilação) em 100%, mais catálogo de locutores AVG expandido de 58 para 99 papéis genéricos (+108 traduções validadas).",
   "packages": {
     "translation": {
-      "fileName": "arknights-ptbr-ak-auto-20261229-042620-933140b8aaea.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-042620-933140b8aaea/arknights-ptbr-ak-auto-20261229-042620-933140b8aaea.zip",
-      "size": 8907455,
-      "sha256": "67f28faa43936a5a51809faf26b1e1c59b4f2d11433201bdca1ff0215b7c6d55"
+      "fileName": "arknights-ptbr-ak-auto-20261229-213458-1a36a5dc1f17.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-213458-1a36a5dc1f17/arknights-ptbr-ak-auto-20261229-213458-1a36a5dc1f17.zip",
+      "size": 8923179,
+      "sha256": "a7ab880ecd30491c2d79afe7370147f0c9cf87ba62b231e5f8f33e413626f838"
     },
     "bepinex": {
       "fileName": "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-042620-933140b8aaea/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-213458-1a36a5dc1f17/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
       "size": 34339235,
       "sha256": "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4"
     },
     "unityLibs": {
       "fileName": "2021.3.39.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-042620-933140b8aaea/2021.3.39.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-213458-1a36a5dc1f17/2021.3.39.zip",
       "size": 1691092,
       "sha256": "241633520b0aa252215efca4eced19e3f3c43aaaa083a32f801a65da0461cbb0"
     }
@@ -27,7 +27,7 @@
   "files": {
     "ArknightsPTBR/ArknightsPTBR.Runtime.dll": {
       "size": 104960,
-      "sha256": "e2aa3a07c26f1e708179668246fe0deb81057db1eb22b73762fe13ba253bdd51"
+      "sha256": "f09c4064f9d9db50b0274e601eaafeff74ef17c310b36ab93968dd5da276396e"
     },
     "ArknightsPTBR/fonts/OFL-BarlowCondensed.txt": {
       "size": 4377,
@@ -42,12 +42,12 @@
       "sha256": "4a724fbfd0534558418771748b48843d1f6b36064bcfb27e1695dc270ab33562"
     },
     "ArknightsPTBR/ptbr-context-preview.json": {
-      "size": 31887856,
-      "sha256": "94a10f5af93aa1b4d0c3551321949b8e510f02099051df8018d39019f571fa74"
+      "size": 31902686,
+      "sha256": "c6566f52d611abec8fc76c71570801a3e525d82b961baaf8ab5ce438b12421cd"
     },
     "ArknightsPTBR/ptbr-pack.json": {
-      "size": 3066001,
-      "sha256": "6b3d2f759520306b88679eb5f76a54f81ad3894859e07d101ac1a80e48ff0af4"
+      "size": 3099052,
+      "sha256": "ad8906fd3ed0306e76440fb4a6a4426be1df142158393d2fb328c7c1f9f6987a"
     },
     "ArknightsPTBR/ptbr-typography.json": {
       "size": 422,
@@ -162,5 +162,5 @@
       "sha256": "074b4a7220a78482e1165e35457906a6f3fd0213edc90ac2aa035b1f31839cf0"
     }
   },
-  "sourceHash": "933140b8aaea86a6c5bc27ec6046f7bfe76e662a399952b6ed7eebbd693203a5"
+  "sourceHash": "1a36a5dc1f176b1a103d4ef26b3edbccf4c55c19d94bc7a16477d3a8d9886d0e"
 }
