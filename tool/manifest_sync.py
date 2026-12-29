@@ -313,7 +313,8 @@ def _validate_api_asset_url(url: Any, asset_id: Any) -> str:
 def _validate_asset_download_url(url: Any, tag: str, name: str) -> str:
     text = _require_string(url, f"packages[{name}].url")
     parsed = urllib.parse.urlsplit(text)
-    expected_path = f"/{AUTHORIZED_REPOSITORY}/releases/download/{tag}/{name}"
+    encoded_name = urllib.parse.quote(name, safe=".-_~")
+    expected_path = f"/{AUTHORIZED_REPOSITORY}/releases/download/{tag}/{encoded_name}"
     if (
         parsed.scheme != "https"
         or parsed.hostname != "github.com"

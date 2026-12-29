@@ -5,6 +5,7 @@ import json
 import sys
 import tempfile
 import unittest
+import urllib.parse
 from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parent
@@ -50,7 +51,7 @@ def _build_fixture(
             },
             "bepinex": {
                 "fileName": ms.BEPINEX_ASSET,
-                "url": f"https://github.com/{ms.AUTHORIZED_REPOSITORY}/releases/download/{tag}/{ms.BEPINEX_ASSET}",
+                "url": f"https://github.com/{ms.AUTHORIZED_REPOSITORY}/releases/download/{tag}/{urllib.parse.quote(ms.BEPINEX_ASSET, safe='.-_~')}",
                 "size": len(bep_bytes),
                 "sha256": _sha(bep_bytes),
             },
@@ -76,7 +77,7 @@ def _build_fixture(
             "name": name,
             "size": len(raw),
             "url": f"https://api.github.com/repos/{ms.AUTHORIZED_REPOSITORY}/releases/assets/{aid}",
-            "browser_download_url": f"https://github.com/{ms.AUTHORIZED_REPOSITORY}/releases/download/{tag}/{name}",
+            "browser_download_url": f"https://github.com/{ms.AUTHORIZED_REPOSITORY}/releases/download/{tag}/{urllib.parse.quote(name, safe='.-_~')}",
             "digest": f"sha256:{_sha(raw)}",
         }
 
