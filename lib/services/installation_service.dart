@@ -1,0 +1,496 @@
+import 'dart:io';
+
+import 'package:archive/archive_io.dart';
+import 'package:crypto/crypto.dart';
+import 'package:path/path.dart' as p;
+
+import '../core/app_paths.dart';
+import '../core/launcher_log.dart';
+import '../models/install_receipt.dart';
+import '../models/translation_manifest.dart';
+import 'file_integrity_service.dart';
+import 'metadata_v29_normalizer.dart';
+import 'receipt_repository.dart';
+import 'safe_path_service.dart';
+
+class UninstallResult {
+  const UninstallResult({
+    required this.removedFiles,
+    required this.restoredOriginals,
+    required this.preservedModifiedFiles,
+  });
+
+  final int removedFiles;
+  final int restoredOriginals;
+  final List<String> preservedModifiedFiles;
+
+  bool get isComplete => preservedModifiedFiles.isEmpty;
+}
+
+class InstallationService {
+  const InstallationService({
+    required this.paths,
+    required this.log,
+    required this.integrity,
+    required this.safePaths,
+    required this.receipts,
+  });
+
+  static const String normalizedMetadataRelPath =
+      'BepInEx/interop-input/global-metadata-v29-norm.dat';
+  static const String bepinexConfigRelPath = 'BepInEx/config/BepInEx.cfg';
+
+  final AppPaths paths;
+  final LauncherLog log;
+  final FileIntegrityService integrity;
+  final SafePathService safePaths;
+  final ReceiptRepository receipts;
+
+  Future<InstallReceipt> installFromArchives({
+    required String gameDir,
+    required TranslationManifest manifest,
+    required File bepinexZip,
+    required File unityLibsZip,
+    required File translationZip,
+    void Function(String step, double progress)? onProgress,
+  }) async {
+    final canonicalGameDir = p.normalize(p.absolute(gameDir));
+    final txId = DateTime.now().toUtc().millisecondsSinceEpoch.toString();
+    final txDir = Directory(
+      p.join(paths.transactionsDirFor(canonicalGameDir).path, txId),
+    );
+    final stageDir = Directory(p.join(txDir.path, 'stage'));
+    final backupDir = paths.originalsDirFor(canonicalGameDir);
+    await stageDir.create(recursive: true);
+    await backupDir.create(recursive: true);
+
+    final previousReceipt = await receipts.load(canonicalGameDir);
+    final previouslyOwned = <String>{
+      for (final r
+          in previousReceipt?.installedFiles ?? const <InstalledFileRecord>[])
+        r.relativePath.toLowerCase(),
+    };
+
+    final backedUp = <String>{
+      ...(previousReceipt?.backedUpOriginals ?? const <String>[]),
+    };
+    final installedBeforeFailure = <String>[];
+    final createdDirs = <String>{
+      ...(previousReceipt?.createdDirectories ?? const <String>[]),
+    };
+
+    try {
+      onProgress?.call('Extraindo BepInEx em área segura...', 0.15);
+      await _extractZipSafely(bepinexZip, stageDir);
+
+      onProgress?.call('Extraindo bibliotecas Unity...', 0.35);
+      final unityLibsStage = Directory(
+        p.join(stageDir.path, 'BepInEx', 'unity-libs'),
+      );
+      await unityLibsStage.create(recursive: true);
+      await _extractZipSafely(
+        unityLibsZip,
+        unityLibsStage,
+        stripSingleRoot: true,
+      );
+
+      onProgress?.call('Extraindo tradução PT-BR...', 0.55);
+      final pluginsStage = Directory(
+        p.join(stageDir.path, 'BepInEx', 'plugins'),
+      );
+      await pluginsStage.create(recursive: true);
+      await _extractZipSafely(translationZip, pluginsStage);
+
+      onProgress?.call('Preparando metadata IL2CPP v29...', 0.68);
+      final normDestStage = File(
+        safePaths.resolveWithin(stageDir.path, normalizedMetadataRelPath),
+      );
+      final metaResult = await MetadataV29Normalizer.writeNormalizedMetadata(
+        gameDir: canonicalGameDir,
+        destinationPath: normDestStage.path,
+      );
+
+      onProgress?.call('Aplicando configuração segura do BepInEx...', 0.74);
+      final cfgStage = File(
+        safePaths.resolveWithin(stageDir.path, bepinexConfigRelPath),
+      );
+      await cfgStage.parent.create(recursive: true);
+      await cfgStage.writeAsString(_buildBepInExConfig(), flush: true);
+
+      // Verify manifest file pins inside stage before touching gameDir
+      if (manifest.files.isNotEmpty) {
+        onProgress?.call('Conferindo hashes do pacote extraído...', 0.78);
+        for (final entry in manifest.files.entries) {
+          final stageRel = 'BepInEx/plugins/${entry.key}';
+          final stagedFile = File(
+            safePaths.resolveWithin(stageDir.path, stageRel),
+          );
+          final ok = await integrity.verifyFile(
+            stagedFile,
+            expectedSize: entry.value.size,
+            expectedSha256: entry.value.sha256,
+          );
+          if (!ok) {
+            throw FormatException(
+              'Arquivo do pacote falhou na verificação SHA-256: ${entry.key}',
+            );
+          }
+        }
+      }
+
+      // Collect staged files
+      final stagedFiles = <File>[];
+      await for (final entity in stageDir.list(
+        recursive: true,
+        followLinks: false,
+      )) {
+        if (entity is File) stagedFiles.add(entity);
+      }
+      stagedFiles.sort((a, b) => a.path.compareTo(b.path));
+
+      final installedRecords = <InstalledFileRecord>[];
+      onProgress?.call('Aplicando arquivos de forma atômica...', 0.82);
+
+      for (var i = 0; i < stagedFiles.length; i++) {
+        final src = stagedFiles[i];
+        final rel = safePaths.normalizeRelative(
+          p.relative(src.path, from: stageDir.path),
+        );
+        final destPath = safePaths.resolveWithin(canonicalGameDir, rel);
+        final dest = File(destPath);
+
+        // Track directories created for clean uninstall later
+        var parentDir = dest.parent;
+        while (p.isWithin(canonicalGameDir, parentDir.path)) {
+          final relDir = safePaths.normalizeRelative(
+            p.relative(parentDir.path, from: canonicalGameDir),
+          );
+          if (!await parentDir.exists()) {
+            createdDirs.add(relDir);
+          }
+          parentDir = parentDir.parent;
+        }
+
+        // Back up pre-existing foreign files not owned by our receipt
+        if (await dest.exists() &&
+            !previouslyOwned.contains(rel.toLowerCase())) {
+          final backupTarget = File(
+            safePaths.resolveWithin(backupDir.path, rel),
+          );
+          if (!await backupTarget.exists()) {
+            await backupTarget.parent.create(recursive: true);
+            await dest.copy(backupTarget.path);
+          }
+          backedUp.add(rel);
+        }
+
+        await dest.parent.create(recursive: true);
+        final tempDest = File('$destPath.ak_tmp');
+        await src.copy(tempDest.path);
+        if (await dest.exists()) {
+          await dest.delete();
+        }
+        await tempDest.rename(destPath);
+        installedBeforeFailure.add(rel);
+
+        final digest = await integrity.computeDigest(dest);
+        installedRecords.add(
+          InstalledFileRecord(
+            relativePath: rel,
+            size: digest.size,
+            sha256: digest.sha256,
+          ),
+        );
+
+        if (stagedFiles.isNotEmpty) {
+          final frac = 0.82 + (0.13 * ((i + 1) / stagedFiles.length));
+          onProgress?.call('Validando arquivos instalados...', frac);
+        }
+      }
+
+      // Remove stale files previously owned by our receipt but no longer in the new release
+      final newRelSet = {
+        for (final r in installedRecords) r.relativePath.toLowerCase(),
+      };
+      for (final old
+          in previousReceipt?.installedFiles ?? const <InstalledFileRecord>[]) {
+        if (newRelSet.contains(old.relativePath.toLowerCase())) continue;
+        final oldPath = safePaths.resolveWithin(
+          canonicalGameDir,
+          old.relativePath,
+        );
+        final oldFile = File(oldPath);
+        if (await oldFile.exists()) {
+          final ok = await integrity.verifyFile(
+            oldFile,
+            expectedSize: old.size,
+            expectedSha256: old.sha256,
+          );
+          if (ok) {
+            await oldFile.delete();
+          }
+        }
+      }
+
+      // Verify every single installed file on disk before committing receipt
+      onProgress?.call('Finalizando recibo de integridade...', 0.97);
+      for (final record in installedRecords) {
+        final target = File(
+          safePaths.resolveWithin(canonicalGameDir, record.relativePath),
+        );
+        final ok = await integrity.verifyFile(
+          target,
+          expectedSize: record.size,
+          expectedSha256: record.sha256,
+        );
+        if (!ok) {
+          throw FileSystemException(
+            'Verificação pós-instalação falhou.',
+            record.relativePath,
+          );
+        }
+      }
+
+      final receipt = InstallReceipt(
+        schemaVersion: 2,
+        installationId: paths.installationIdFor(canonicalGameDir),
+        canonicalGameDir: canonicalGameDir,
+        translationVersion: manifest.translationVersion,
+        gameVersion: manifest.gameVersion,
+        sourceHash: manifest.sourceHash,
+        publishedAtUtc: manifest.publishedAt,
+        installedAtUtc: DateTime.now().toUtc(),
+        metadataOriginalSha256: metaResult['source_sha256'] as String?,
+        metadataNormalizedSha256: metaResult['output_sha256'] as String?,
+        installedFiles: installedRecords,
+        backedUpOriginals: backedUp.toList()..sort(),
+        createdDirectories: createdDirs.toList()..sort(),
+      );
+      await receipts.save(receipt);
+      await log.info(
+        'Instalação concluída: ${manifest.translationVersion} '
+        '(${installedRecords.length} arquivos verificados).',
+      );
+      onProgress?.call('Instalação concluída com sucesso!', 1.0);
+      return receipt;
+    } catch (error, stackTrace) {
+      await log.error(
+        'Falha durante a instalação; iniciando rollback automático.',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      await _rollback(
+        canonicalGameDir: canonicalGameDir,
+        backupDir: backupDir,
+        installedFiles: installedBeforeFailure,
+        backedUpOriginals: backedUp,
+        createdDirs: createdDirs,
+      );
+      rethrow;
+    } finally {
+      if (await txDir.exists()) {
+        try {
+          await txDir.delete(recursive: true);
+        } catch (_) {
+          // Best-effort cleanup of temp staging.
+        }
+      }
+    }
+  }
+
+  Future<UninstallResult> uninstall(String gameDir) async {
+    final canonicalGameDir = p.normalize(p.absolute(gameDir));
+    final receipt = await receipts.load(canonicalGameDir);
+    if (receipt == null) {
+      throw const FileSystemException(
+        'Nenhum recibo de instalação encontrado para esta pasta.',
+      );
+    }
+
+    final backupDir = paths.originalsDirFor(canonicalGameDir);
+    final preserved = <String>[];
+    var removed = 0;
+    var restored = 0;
+
+    final backedUpSet = {
+      for (final b in receipt.backedUpOriginals) b.toLowerCase(),
+    };
+
+    for (final record in receipt.installedFiles) {
+      final target = File(
+        safePaths.resolveWithin(canonicalGameDir, record.relativePath),
+      );
+      if (!await target.exists()) continue;
+
+      final matchesReceipt = await integrity.verifyFile(
+        target,
+        expectedSize: record.size,
+        expectedSha256: record.sha256,
+      );
+      if (!matchesReceipt) {
+        preserved.add(record.relativePath);
+        continue;
+      }
+
+      if (backedUpSet.contains(record.relativePath.toLowerCase())) {
+        final orig = File(
+          safePaths.resolveWithin(backupDir.path, record.relativePath),
+        );
+        if (await orig.exists()) {
+          await orig.copy(target.path);
+          restored++;
+          continue;
+        }
+      }
+
+      await target.delete();
+      removed++;
+    }
+
+    // Restore any backed-up originals that weren't in installedFiles
+    for (final rel in receipt.backedUpOriginals) {
+      final target = File(safePaths.resolveWithin(canonicalGameDir, rel));
+      final orig = File(safePaths.resolveWithin(backupDir.path, rel));
+      if (!await target.exists() && await orig.exists()) {
+        await target.parent.create(recursive: true);
+        await orig.copy(target.path);
+        restored++;
+      }
+    }
+
+    // Remove empty created directories deepest-first
+    final sortedDirs = List<String>.from(receipt.createdDirectories)
+      ..sort((a, b) => b.length.compareTo(a.length));
+    for (final relDir in sortedDirs) {
+      final dir = Directory(safePaths.resolveWithin(canonicalGameDir, relDir));
+      if (await dir.exists()) {
+        try {
+          if (await dir.list().isEmpty) {
+            await dir.delete();
+          }
+        } catch (_) {
+          // Leave non-empty directories intact.
+        }
+      }
+    }
+
+    if (preserved.isEmpty) {
+      await receipts.delete(canonicalGameDir);
+      if (await backupDir.exists()) {
+        await backupDir.delete(recursive: true);
+      }
+      await log.info(
+        'Tradução removida completamente ($removed removidos, $restored restaurados).',
+      );
+    } else {
+      await log.info(
+        'Remoção parcial: ${preserved.length} arquivo(s) modificado(s) externamente foram preservados.',
+      );
+    }
+
+    return UninstallResult(
+      removedFiles: removed,
+      restoredOriginals: restored,
+      preservedModifiedFiles: preserved,
+    );
+  }
+
+  Future<void> _rollback({
+    required String canonicalGameDir,
+    required Directory backupDir,
+    required List<String> installedFiles,
+    required Set<String> backedUpOriginals,
+    required Set<String> createdDirs,
+  }) async {
+    for (final rel in installedFiles.reversed) {
+      try {
+        final target = File(safePaths.resolveWithin(canonicalGameDir, rel));
+        if (backedUpOriginals.contains(rel)) {
+          final orig = File(safePaths.resolveWithin(backupDir.path, rel));
+          if (await orig.exists()) {
+            await target.parent.create(recursive: true);
+            await orig.copy(target.path);
+            continue;
+          }
+        }
+        if (await target.exists()) {
+          await target.delete();
+        }
+      } catch (_) {
+        // Continue restoring remaining files.
+      }
+    }
+    final sortedDirs = createdDirs.toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
+    for (final relDir in sortedDirs) {
+      try {
+        final dir = Directory(
+          safePaths.resolveWithin(canonicalGameDir, relDir),
+        );
+        if (await dir.exists() && await dir.list().isEmpty) {
+          await dir.delete();
+        }
+      } catch (_) {
+        // Ignore cleanup failure during rollback.
+      }
+    }
+  }
+
+  Future<void> _extractZipSafely(
+    File zipFile,
+    Directory targetDir, {
+    bool stripSingleRoot = false,
+  }) async {
+    final bytes = await zipFile.readAsBytes();
+    final archive = ZipDecoder().decodeBytes(bytes);
+
+    String? commonRoot;
+    if (stripSingleRoot) {
+      final roots = <String>{};
+      for (final file in archive) {
+        final norm = file.name.replaceAll('\\', '/');
+        final first = norm
+            .split('/')
+            .firstWhere((s) => s.isNotEmpty, orElse: () => '');
+        if (first.isNotEmpty) roots.add(first);
+      }
+      if (roots.length == 1) {
+        commonRoot = '${roots.first}/';
+      }
+    }
+
+    for (final entry in archive) {
+      if (!entry.isFile) continue;
+      var entryName = entry.name.replaceAll('\\', '/');
+      if (commonRoot != null && entryName.startsWith(commonRoot)) {
+        entryName = entryName.substring(commonRoot.length);
+      }
+      if (entryName.isEmpty) continue;
+      final outPath = safePaths.resolveWithin(targetDir.path, entryName);
+      final outFile = File(outPath);
+      await outFile.parent.create(recursive: true);
+      final content = entry.content as List<int>;
+      await outFile.writeAsBytes(content, flush: true);
+    }
+  }
+
+  static String _buildBepInExConfig() =>
+      '''
+[Logging.Console]
+Enabled = false
+
+[Logging.Disk]
+Enabled = true
+WriteUnityLog = false
+LogLevels = Fatal, Error, Warning, Message, Info
+
+[Logging.Unity]
+EnableLogListener = false
+
+[IL2CPP]
+GlobalMetadataPath = $normalizedMetadataRelPath
+''';
+
+  static Future<String> sha256OfFile(File file) async =>
+      (await sha256.bind(file.openRead()).first).toString().toLowerCase();
+}

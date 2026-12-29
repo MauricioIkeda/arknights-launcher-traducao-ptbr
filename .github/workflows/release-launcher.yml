@@ -29,11 +29,11 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
 
-      - name: Resolve version
+      - name: Resolve version and UTF-8 release notes
         id: version
         shell: pwsh
         env:
@@ -42,12 +42,13 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
           INPUT_NOTES: ${{ inputs.release_notes }}
         run: |
+          [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
           if ($env:EVENT_NAME -eq "workflow_dispatch") {
             $version = $env:INPUT_VERSION
-            $notes = $env:INPUT_NOTES -replace '[\r\n]+', ' '
+            $notes = ($env:INPUT_NOTES -replace '[\r\n]+', ' ').Trim()
           } else {
             $version = $env:REF_NAME.TrimStart("v")
-            $notes = "Atualização do Arknights Launcher Tradução PT-BR $version."
+            $notes = ""
           }
           if ($version -notmatch '^\d+\.\d+\.\d+$') {
             throw "Version must use MAJOR.MINOR.PATCH."
@@ -61,11 +62,18 @@ jobs:
           if ($Matches[1] -ne $version) {
             throw "Requested version $version does not match pubspec.yaml $($Matches[1])."
           }
+          $notesFile = Join-Path $env:RUNNER_TEMP "release-notes.txt"
+          [System.IO.File]::WriteAllText($notesFile, $notes, [System.Text.UTF8Encoding]::new($false))
           "version=$version" >> $env:GITHUB_OUTPUT
-          "notes=$notes" >> $env:GITHUB_OUTPUT
+          "notes_file=$notesFile" >> $env:GITHUB_OUTPUT
+
+      - name: Validate Python tools
+        run: |
+          python -m compileall -q tool
+          python -m unittest discover -s tool -p "test_*.py"
 
       - name: Set up Flutter
-        uses: subosito/flutter-action@v2
+        uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
         with:
           channel: stable
           flutter-version: "3.44.8"
@@ -76,6 +84,7 @@ jobs:
           flutter pub get
           flutter analyze
           flutter test
+          flutter test integration_test
 
       - name: Build Windows release
         run: >
@@ -93,11 +102,10 @@ jobs:
             "/DMyAppVersion=${{ steps.version.outputs.version }}" `
             "installer\Arknights-Launcher-Traducao-PTBR.iss"
 
-      - name: Generate launcher manifest
+      - name: Generate launcher manifest (UTF-8)
         shell: pwsh
-        env:
-          RELEASE_NOTES: ${{ steps.version.outputs.notes }}
         run: |
+          [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
           $publishedAt = (Get-Date).ToUniversalTime().ToString("o")
           python tool\generate_launcher_manifest.py `
             --version "${{ steps.version.outputs.version }}" `
@@ -105,30 +113,25 @@ jobs:
             --repository "${{ github.repository }}" `
             --output "assets\manifest\launcher_manifest.json" `
             --published-at $publishedAt `
-            --release-notes $env:RELEASE_NOTES
+            --release-notes-file "${{ steps.version.outputs.notes_file }}"
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_NOTES: ${{ steps.version.outputs.notes }}
         shell: pwsh
         run: |
+          [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
           $tag = "v${{ steps.version.outputs.version }}"
-          $existing = gh release view $tag --repo "${{ github.repository }}" 2>$null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag `
-              "build\installer\Arknights-Launcher-Traducao-PTBR-Setup.exe" `
-              "assets\manifest\launcher_manifest.json" `
-              --repo "${{ github.repository }}" --clobber
-          } else {
-            gh release create $tag `
-              "build\installer\Arknights-Launcher-Traducao-PTBR-Setup.exe" `
-              "assets\manifest\launcher_manifest.json" `
-              --repo "${{ github.repository }}" `
-              --target "${{ github.sha }}" `
-              --title "Arknights Launcher Tradução PT-BR $tag" `
-              --notes $env:RELEASE_NOTES
-          }
+          $manifestNotes = python -c "import json; print(json.load(open(r'assets\manifest\launcher_manifest.json', encoding='utf-8'))['releaseNotes'])"
+          $bodyFile = Join-Path $env:RUNNER_TEMP "gh-release-body.txt"
+          [System.IO.File]::WriteAllText($bodyFile, $manifestNotes, [System.Text.UTF8Encoding]::new($false))
+          gh release create $tag `
+            "build\installer\Arknights-Launcher-Traducao-PTBR-Setup.exe" `
+            "assets\manifest\launcher_manifest.json" `
+            --repo "${{ github.repository }}" `
+            --target "${{ github.sha }}" `
+            --title "Arknights Launcher Tradução PT-BR $tag" `
+            --notes-file $bodyFile
 
       - name: Update static launcher manifest on main
         shell: pwsh

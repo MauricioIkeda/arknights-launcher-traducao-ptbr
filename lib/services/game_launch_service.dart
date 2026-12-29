@@ -12,14 +12,11 @@ class GameLaunchService {
 
     final escapedExe = exePath.replaceAll("'", "''");
     final escapedDir = gameDir.replaceAll("'", "''");
-    final result = await Process.run(
-      'powershell',
-      [
-        '-NoProfile',
-        '-Command',
-        "Start-Process -FilePath '$escapedExe' -WorkingDirectory '$escapedDir'",
-      ],
-    );
+    final result = await Process.run('powershell', [
+      '-NoProfile',
+      '-Command',
+      "Start-Process -FilePath '$escapedExe' -WorkingDirectory '$escapedDir'",
+    ]);
     if (result.exitCode != 0) {
       throw ProcessException(
         'powershell',
@@ -35,17 +32,13 @@ class GameLaunchService {
     if (!await File(installerPath).exists()) {
       throw FileSystemException('Instalador não encontrado.', installerPath);
     }
-    await Process.start(
-      installerPath,
-      const [
-        '/SP-',
-        '/VERYSILENT',
-        '/SUPPRESSMSGBOXES',
-        '/NORESTART',
-        '/CLOSEAPPLICATIONS',
-        '/RESTARTAPPLICATIONS',
-      ],
-      mode: ProcessStartMode.detached,
-    );
+    await Process.start(installerPath, const [
+      '/SP-',
+      '/VERYSILENT',
+      '/SUPPRESSMSGBOXES',
+      '/NORESTART',
+      '/CLOSEAPPLICATIONS',
+      '/RESTARTAPPLICATIONS',
+    ], mode: ProcessStartMode.detached);
   }
 }

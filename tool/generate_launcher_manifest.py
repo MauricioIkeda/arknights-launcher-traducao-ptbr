@@ -34,6 +34,7 @@ def build_manifest(
 
     contents = installer.read_bytes()
     filename = installer.name
+    notes = release_notes.strip() or f"Atualização do launcher {version}."
     return {
         "schemaVersion": 1,
         "version": version,
@@ -48,7 +49,7 @@ def build_manifest(
             "size": len(contents),
             "sha256": hashlib.sha256(contents).hexdigest(),
         },
-        "releaseNotes": release_notes.strip(),
+        "releaseNotes": notes,
         "mandatory": mandatory,
     }
 
@@ -67,15 +68,20 @@ def main() -> int:
         default=datetime.now(timezone.utc).isoformat(),
     )
     parser.add_argument("--release-notes", default="")
+    parser.add_argument("--release-notes-file", type=Path, default=None)
     parser.add_argument("--optional", action="store_true")
     args = parser.parse_args()
+
+    notes = args.release_notes
+    if args.release_notes_file is not None:
+        notes = args.release_notes_file.read_text(encoding="utf-8-sig")
 
     manifest = build_manifest(
         version=args.version,
         installer=args.installer,
         repository=args.repository,
         published_at=args.published_at,
-        release_notes=args.release_notes,
+        release_notes=notes,
         mandatory=not args.optional,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)

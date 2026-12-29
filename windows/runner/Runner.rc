@@ -93,7 +93,7 @@ BEGIN
             VALUE "FileDescription", "Arknights Launcher Traducao PT-BR" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "Arknights-Launcher-Traducao-PTBR" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 Comunidade Arknights PT-BR." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Mauricio Ikeda." "\0"
             VALUE "OriginalFilename", "Arknights-Launcher-Traducao-PTBR.exe" "\0"
             VALUE "ProductName", "Arknights Launcher Traducao PT-BR" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

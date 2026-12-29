@@ -1,0 +1,22 @@
+name: Sugestão de melhoria
+description: Proponha um recurso novo para o launcher ou para a tradução PT-BR.
+title: "[Sugestão]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qual problema ou necessidade você quer resolver?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Como você imagina a solução?
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Informações adicionais
+      description: Exemplos, referências visuais ou contexto adicional.

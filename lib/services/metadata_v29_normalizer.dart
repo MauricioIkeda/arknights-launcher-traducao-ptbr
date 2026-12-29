@@ -4,11 +4,43 @@ import 'dart:typed_data';
 import 'package:crypto/crypto.dart';
 import 'package:path/path.dart' as p;
 
-class MetadataNormalizationResult {
-  const MetadataNormalizationResult({
-    required this.bytes,
-    required this.info,
+class MetadataInspection {
+  const MetadataInspection({
+    required this.validMagic,
+    required this.magicHex,
+    required this.version,
+    required this.typeCount,
+    required this.recordWidth,
+    required this.fileBytes,
+    this.error,
   });
+
+  final bool validMagic;
+  final String magicHex;
+  final int version;
+  final int typeCount;
+  final int recordWidth;
+  final int fileBytes;
+  final String? error;
+
+  bool get needsNormalization => version == 29 && recordWidth == 92;
+  bool get isSupported =>
+      validMagic && version == 29 && (recordWidth == 88 || recordWidth == 92);
+
+  Map<String, Object?> toJson() => {
+    'validMagic': validMagic,
+    'magicHex': magicHex,
+    'version': version,
+    'typeCount': typeCount,
+    'recordWidth': recordWidth,
+    'needsNormalization': needsNormalization,
+    'fileBytes': fileBytes,
+    if (error != null) 'error': error,
+  };
+}
+
+class MetadataNormalizationResult {
+  const MetadataNormalizationResult({required this.bytes, required this.info});
 
   final Uint8List bytes;
   final Map<String, int> info;
@@ -20,6 +52,106 @@ class MetadataV29Normalizer {
   static const int il2cppMetadataMagic = 0xFAB11BAF;
   static const int typeDefSizeOffset = 164;
   static const int headerUint32Count = 44; // 176 bytes
+
+  static MetadataInspection inspectBytes(Uint8List raw) {
+    if (raw.length < headerUint32Count * 4) {
+      return MetadataInspection(
+        validMagic: false,
+        magicHex: '0x00000000',
+        version: 0,
+        typeCount: 0,
+        recordWidth: 0,
+        fileBytes: raw.length,
+        error: 'Arquivo truncado (menor que 176 bytes).',
+      );
+    }
+    final bd = ByteData.sublistView(raw);
+    final magic = bd.getUint32(0, Endian.little);
+    final version = bd.getUint32(4, Endian.little);
+    final magicHex =
+        '0x${magic.toRadixString(16).toUpperCase().padLeft(8, '0')}';
+    if (magic != il2cppMetadataMagic) {
+      return MetadataInspection(
+        validMagic: false,
+        magicHex: magicHex,
+        version: version,
+        typeCount: 0,
+        recordWidth: 0,
+        fileBytes: raw.length,
+        error: 'Magic IL2CPP inválido ($magicHex).',
+      );
+    }
+    if (version != 29) {
+      return MetadataInspection(
+        validMagic: true,
+        magicHex: magicHex,
+        version: version,
+        typeCount: 0,
+        recordWidth: 0,
+        fileBytes: raw.length,
+        error: 'Versão de metadata não esperada: $version (esperada 29).',
+      );
+    }
+    final typeOff = bd.getUint32(40 * 4, Endian.little);
+    final typeSize = bd.getUint32(41 * 4, Endian.little);
+    final imgOff = bd.getUint32(42 * 4, Endian.little);
+    final imgSize = bd.getUint32(43 * 4, Endian.little);
+    if (typeOff < headerUint32Count * 4 ||
+        imgOff < typeOff + typeSize ||
+        imgSize == 0 ||
+        imgSize % 40 != 0 ||
+        imgOff + imgSize > raw.length) {
+      return MetadataInspection(
+        validMagic: true,
+        magicHex: magicHex,
+        version: version,
+        typeCount: 0,
+        recordWidth: 0,
+        fileBytes: raw.length,
+        error: 'Limites inválidos de typeDefinitions/images.',
+      );
+    }
+    var typeCount = 0;
+    for (var pos = imgOff; pos < imgOff + imgSize; pos += 40) {
+      typeCount += bd.getUint32(pos + 12, Endian.little);
+    }
+    final width = typeCount > 0 ? typeSize ~/ typeCount : 0;
+    if (typeCount <= 0 || typeSize != width * typeCount) {
+      return MetadataInspection(
+        validMagic: true,
+        magicHex: magicHex,
+        version: version,
+        typeCount: typeCount,
+        recordWidth: 0,
+        fileBytes: raw.length,
+        error: 'Tamanho de typeDefinitions não divisível pelo número de tipos.',
+      );
+    }
+    return MetadataInspection(
+      validMagic: true,
+      magicHex: magicHex,
+      version: version,
+      typeCount: typeCount,
+      recordWidth: width,
+      fileBytes: raw.length,
+    );
+  }
+
+  static Future<MetadataInspection> inspectFile(File file) async {
+    if (!await file.exists()) {
+      return const MetadataInspection(
+        validMagic: false,
+        magicHex: '0x00000000',
+        version: 0,
+        typeCount: 0,
+        recordWidth: 0,
+        fileBytes: 0,
+        error: 'global-metadata.dat não encontrado.',
+      );
+    }
+    final bytes = await file.readAsBytes();
+    return inspectBytes(bytes);
+  }
 
   static MetadataNormalizationResult normalize(Uint8List raw) {
     if (raw.length < headerUint32Count * 4) {
@@ -73,7 +205,9 @@ class MetadataV29Normalizer {
       typeCount += bd.getUint32(pos + 12, Endian.little);
     }
     if (typeCount <= 0) {
-      throw const FormatException('Contagem total de tipos zerada no metadata v29.');
+      throw const FormatException(
+        'Contagem total de tipos zerada no metadata v29.',
+      );
     }
 
     if (typeSize != 88 * typeCount && typeSize != 92 * typeCount) {
@@ -138,7 +272,9 @@ class MetadataV29Normalizer {
     }
 
     final newTypeSize = typeCount * 88;
-    ByteData.sublistView(out).setUint32(typeDefSizeOffset, newTypeSize, Endian.little);
+    ByteData.sublistView(
+      out,
+    ).setUint32(typeDefSizeOffset, newTypeSize, Endian.little);
     out.fillRange(typeOff + newTypeSize, typeOff + typeSize, 0);
 
     return MetadataNormalizationResult(

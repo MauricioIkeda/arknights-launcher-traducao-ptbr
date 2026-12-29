@@ -1,145 +1,194 @@
-import 'dart:convert';
-
-class ManifestFileEntry {
-  const ManifestFileEntry({
+class PackageEntry {
+  const PackageEntry({
+    required this.fileName,
+    required this.url,
+    required this.size,
     required this.sha256,
-    required this.bytes,
   });
 
+  final String fileName;
+  final String url;
+  final int size;
   final String sha256;
-  final int bytes;
 
-  factory ManifestFileEntry.fromJson(Map<String, dynamic> json) {
-    return ManifestFileEntry(
-      sha256: (json['sha256'] as String? ?? '').toLowerCase(),
-      bytes: (json['bytes'] as num? ?? 0).toInt(),
-    );
+  factory PackageEntry.fromJson(Map<String, dynamic> json) {
+    final url = (json['url'] as String? ?? '').trim();
+    final sha = (json['sha256'] as String? ?? '').trim().toLowerCase();
+    final size = (json['size'] as num?)?.toInt() ?? 0;
+    final fileName = (json['fileName'] as String? ?? '').trim();
+    if (url.isEmpty || !url.startsWith('https://')) {
+      throw FormatException('URL de pacote inválida ou não HTTPS: $url');
+    }
+    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(sha)) {
+      throw FormatException('SHA-256 inválido para pacote $fileName');
+    }
+    if (size <= 0) {
+      throw FormatException('Tamanho inválido para pacote $fileName');
+    }
+    return PackageEntry(fileName: fileName, url: url, size: size, sha256: sha);
   }
 
   Map<String, dynamic> toJson() => {
-        'sha256': sha256,
-        'bytes': bytes,
-      };
+    'fileName': fileName,
+    'url': url,
+    'size': size,
+    'sha256': sha256,
+  };
+}
+
+class ManifestFilePin {
+  const ManifestFilePin({required this.size, required this.sha256});
+
+  final int size;
+  final String sha256;
+
+  factory ManifestFilePin.fromJson(Map<String, dynamic> json) {
+    return ManifestFilePin(
+      size:
+          (json['size'] as num?)?.toInt() ??
+          (json['bytes'] as num?)?.toInt() ??
+          0,
+      sha256: (json['sha256'] as String? ?? '').trim().toLowerCase(),
+    );
+  }
+
+  Map<String, dynamic> toJson() => {'size': size, 'sha256': sha256};
 }
 
 class TranslationManifest {
   const TranslationManifest({
-    required this.schema,
-    required this.version,
+    required this.schemaVersion,
+    required this.translationVersion,
+    required this.publishedAt,
     required this.gameVersion,
-    required this.releasedAtUtc,
-    required this.assetName,
-    required this.sizeBytes,
-    required this.sha256,
-    required this.fileCount,
-    required this.contentsSummary,
+    required this.sourceHash,
+    required this.releaseNotes,
+    required this.translationPackage,
+    required this.bepinexPackage,
+    required this.unityLibsPackage,
     required this.files,
-    this.downloadUrl,
-    this.bepinexUrl,
-    this.bepinexSha256,
-    this.bepinexSizeBytes,
-    this.unityLibsUrl,
-    this.unityLibsSha256,
-    this.unityLibsSizeBytes,
-    this.releaseNotes,
+    required this.isPlaceholder,
   });
 
-  final int schema;
-  final String version;
+  final int schemaVersion;
+  final String translationVersion;
+  final DateTime publishedAt;
   final String gameVersion;
-  final String releasedAtUtc;
-  final String assetName;
-  final int sizeBytes;
-  final String sha256;
-  final int fileCount;
-  final Map<String, dynamic> contentsSummary;
-  final Map<String, ManifestFileEntry> files;
-  final String? downloadUrl;
-  final String? bepinexUrl;
-  final String? bepinexSha256;
-  final int? bepinexSizeBytes;
-  final String? unityLibsUrl;
-  final String? unityLibsSha256;
-  final int? unityLibsSizeBytes;
-  final String? releaseNotes;
+  final String? sourceHash;
+  final String releaseNotes;
+  final PackageEntry? translationPackage;
+  final PackageEntry? bepinexPackage;
+  final PackageEntry? unityLibsPackage;
+  final Map<String, ManifestFilePin> files;
+  final bool isPlaceholder;
 
-  bool get isValid =>
-      schema >= 1 &&
-      version.isNotEmpty &&
-      gameVersion.isNotEmpty &&
-      assetName.isNotEmpty &&
-      sizeBytes > 0 &&
-      sha256.length == 64;
+  bool get hasInstallablePackages =>
+      !isPlaceholder &&
+      translationPackage != null &&
+      bepinexPackage != null &&
+      unityLibsPackage != null;
 
-  String get shortSummary {
-    final pack = contentsSummary['pack'];
-    final story = contentsSummary['story_preview'];
-    final parts = <String>[];
-    if (pack is Map<String, dynamic>) {
-      final exact = pack['exact_count'];
-      final ctx = pack['context_ui_count'];
-      if (exact != null) parts.add('$exact UI/tabelas');
-      if (ctx != null) parts.add('$ctx contextuais');
-    }
-    if (story is Map<String, dynamic>) {
-      final lines = story['active_targets'];
-      final scenes = story['scenes_count'];
-      if (lines != null && scenes != null) {
-        parts.add('$lines falas ($scenes cenas)');
-      }
-    }
-    if (parts.isEmpty) {
-      return '$fileCount arquivos (${(sizeBytes / (1024 * 1024)).toStringAsFixed(2)} MB)';
-    }
-    return parts.join(' • ');
-  }
-
-  factory TranslationManifest.fromJsonString(String raw) {
-    final decoded = jsonDecode(raw);
-    if (decoded is! Map<String, dynamic>) {
-      throw const FormatException('translation-manifest.json deve ser um objeto JSON.');
-    }
-    return TranslationManifest.fromJson(decoded);
-  }
+  int get totalDownloadBytes =>
+      (translationPackage?.size ?? 0) +
+      (bepinexPackage?.size ?? 0) +
+      (unityLibsPackage?.size ?? 0);
 
   factory TranslationManifest.fromJson(Map<String, dynamic> json) {
-    final rawFiles = json['files'];
-    final parsedFiles = <String, ManifestFileEntry>{};
-    if (rawFiles is Map<String, dynamic>) {
-      for (final entry in rawFiles.entries) {
-        if (entry.value is Map<String, dynamic>) {
-          parsedFiles[entry.key] = ManifestFileEntry.fromJson(
-            entry.value as Map<String, dynamic>,
-          );
-        }
+    final schema =
+        (json['schemaVersion'] as num?)?.toInt() ??
+        (json['schema'] as num?)?.toInt() ??
+        1;
+    final version =
+        (json['translationVersion'] as String? ??
+                json['version'] as String? ??
+                '')
+            .trim();
+    final publishedRaw =
+        (json['publishedAt'] as String? ??
+                json['released_at_utc'] as String? ??
+                '')
+            .trim();
+    final publishedAt = publishedRaw.isNotEmpty
+        ? DateTime.parse(publishedRaw).toUtc()
+        : DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+    final gameVersion =
+        (json['gameVersion'] as String? ??
+                json['game_version'] as String? ??
+                '043.0.0')
+            .trim();
+    final sourceHashRaw = (json['sourceHash'] as String?)?.trim().toLowerCase();
+    final releaseNotes =
+        (json['releaseNotes'] as String? ??
+                json['release_notes'] as String? ??
+                '')
+            .trim();
+    final isPlaceholder = json['placeholder'] == true || version.isEmpty;
+
+    PackageEntry? transPkg;
+    PackageEntry? bepPkg;
+    PackageEntry? libsPkg;
+    if (json['packages'] is Map) {
+      final pkgs = Map<String, dynamic>.from(json['packages'] as Map);
+      if (pkgs['translation'] is Map) {
+        transPkg = PackageEntry.fromJson(
+          Map<String, dynamic>.from(pkgs['translation'] as Map),
+        );
+      }
+      if (pkgs['bepinex'] is Map) {
+        bepPkg = PackageEntry.fromJson(
+          Map<String, dynamic>.from(pkgs['bepinex'] as Map),
+        );
+      }
+      if (pkgs['unityLibs'] is Map) {
+        libsPkg = PackageEntry.fromJson(
+          Map<String, dynamic>.from(pkgs['unityLibs'] as Map),
+        );
       }
     }
 
-    final rawSummary = json['contents_summary'];
+    final filesMap = <String, ManifestFilePin>{};
+    if (json['files'] is Map) {
+      final rawFiles = Map<String, dynamic>.from(json['files'] as Map);
+      rawFiles.forEach((key, value) {
+        if (value is Map) {
+          filesMap[key.replaceAll('\\', '/')] = ManifestFilePin.fromJson(
+            Map<String, dynamic>.from(value),
+          );
+        }
+      });
+    }
+
     return TranslationManifest(
-      schema: (json['schema'] as num? ?? 0).toInt(),
-      version: json['version'] as String? ?? '',
-      gameVersion: json['game_version'] as String? ?? '',
-      releasedAtUtc: json['released_at_utc'] as String? ?? '',
-      assetName: json['asset_name'] as String? ?? '',
-      sizeBytes: (json['size_bytes'] as num? ?? 0).toInt(),
-      sha256: (json['sha256'] as String? ?? '').toLowerCase(),
-      fileCount: (json['file_count'] as num? ?? parsedFiles.length).toInt(),
-      contentsSummary: rawSummary is Map<String, dynamic> ? rawSummary : const {},
-      files: parsedFiles,
-      downloadUrl: _optString(json['download_url']),
-      bepinexUrl: _optString(json['bepinex_url']),
-      bepinexSha256: _optString(json['bepinex_sha256'])?.toLowerCase(),
-      bepinexSizeBytes: (json['bepinex_size_bytes'] as num?)?.toInt(),
-      unityLibsUrl: _optString(json['unity_libs_url']),
-      unityLibsSha256: _optString(json['unity_libs_sha256'])?.toLowerCase(),
-      unityLibsSizeBytes: (json['unity_libs_size_bytes'] as num?)?.toInt(),
-      releaseNotes: _optString(json['release_notes']),
+      schemaVersion: schema,
+      translationVersion: version,
+      publishedAt: publishedAt,
+      gameVersion: gameVersion,
+      sourceHash: (sourceHashRaw != null && sourceHashRaw.isNotEmpty)
+          ? sourceHashRaw
+          : null,
+      releaseNotes: releaseNotes,
+      translationPackage: transPkg,
+      bepinexPackage: bepPkg,
+      unityLibsPackage: libsPkg,
+      files: Map.unmodifiable(filesMap),
+      isPlaceholder: isPlaceholder,
     );
   }
 
-  static String? _optString(Object? value) {
-    if (value is String && value.trim().isNotEmpty) return value.trim();
-    return null;
-  }
+  Map<String, dynamic> toJson() => {
+    'schemaVersion': schemaVersion,
+    'translationVersion': translationVersion,
+    'publishedAt': publishedAt.toUtc().toIso8601String(),
+    'gameVersion': gameVersion,
+    if (sourceHash != null) 'sourceHash': sourceHash,
+    'releaseNotes': releaseNotes,
+    if (isPlaceholder) 'placeholder': true,
+    if (hasInstallablePackages)
+      'packages': {
+        'translation': translationPackage!.toJson(),
+        'bepinex': bepinexPackage!.toJson(),
+        'unityLibs': unityLibsPackage!.toJson(),
+      },
+    'files': files.map((k, v) => MapEntry(k, v.toJson())),
+  };
 }

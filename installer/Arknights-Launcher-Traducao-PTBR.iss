@@ -1,14 +1,14 @@
 #ifndef MyAppVersion
-  #define MyAppVersion "0.1.0"
+  #define MyAppVersion "1.0.0"
 #endif
 
 #define MyAppName "Arknights Launcher Tradução PT-BR"
 #define MyAppExeName "Arknights-Launcher-Traducao-PTBR.exe"
-#define MyAppPublisher "Comunidade Arknights PT-BR"
+#define MyAppPublisher "MauricioIkeda / Arknights PT-BR"
 #define MyAppURL "https://github.com/MauricioIkeda/arknights-launcher-traducao-ptbr"
 
 [Setup]
-AppId={{4E7A9C12-8B34-4D6E-9F1A-2C5B7E8D0A31}
+AppId={{9B4A7E2D-53C1-4F8B-A1E6-27C9D0F3A812}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}

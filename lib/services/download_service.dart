@@ -1,142 +1,147 @@
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:http/http.dart' as http;
+import 'package:path/path.dart' as p;
 
-typedef ProgressCallback = void Function(double progress, String statusText);
+import '../core/app_paths.dart';
+import '../core/launcher_log.dart';
+import '../core/trusted_http_client.dart';
 
 class DownloadService {
-  DownloadService({http.Client? client}) : _client = client ?? http.Client();
+  DownloadService(this.paths, this.log);
 
-  final http.Client _client;
+  static const Set<String> allowedHosts = {
+    'github.com',
+    'objects.githubusercontent.com',
+    'release-assets.githubusercontent.com',
+    'raw.githubusercontent.com',
+  };
 
-  static Future<String> sha256File(String filePath) async {
-    final file = File(filePath);
-    final digest = await sha256.bind(file.openRead()).first;
-    return digest.toString().toLowerCase();
-  }
+  final AppPaths paths;
+  final LauncherLog log;
 
-  /// Baixa (com até 3 tentativas) ou copia se local, validando tamanho e SHA-256.
-  Future<File> downloadAndVerify({
-    required String source,
-    required String destinationPath,
-    required String expectedSha256,
-    int? expectedSizeBytes,
-    int maxAttempts = 3,
-    ProgressCallback? onProgress,
-  }) async {
-    final target = File(destinationPath);
-    await target.parent.create(recursive: true);
-
-    final trimmed = source.trim();
-    if (!trimmed.startsWith('http://') && !trimmed.startsWith('https://')) {
-      final srcPath = trimmed.startsWith('file://')
-          ? Uri.parse(trimmed).toFilePath()
-          : trimmed;
-      final srcFile = File(srcPath);
-      if (!await srcFile.exists()) {
-        throw FileSystemException('Arquivo local não encontrado.', srcPath);
-      }
-      await srcFile.copy(destinationPath);
-      await _verifyFile(target, expectedSha256, expectedSizeBytes, onProgress);
-      return target;
-    }
-
-    final uri = Uri.parse(trimmed);
+  static Uri validateHttpsUrl(String url) {
+    final uri = Uri.parse(url.trim());
     if (uri.scheme != 'https') {
-      throw const FormatException('Downloads remotos precisam usar HTTPS.');
+      throw FormatException('Apenas downloads HTTPS são permitidos: $url');
     }
-
-    Object? lastError;
-    final partial = File('$destinationPath.part');
-    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
-      try {
-        if (await partial.exists()) {
-          await partial.delete();
-        }
-        await _downloadOnce(uri, partial, expectedSizeBytes, onProgress);
-        await _verifyFile(partial, expectedSha256, expectedSizeBytes, onProgress);
-        if (await target.exists()) {
-          await target.delete();
-        }
-        await partial.rename(destinationPath);
-        return target;
-      } catch (e) {
-        lastError = e;
-        if (await partial.exists()) {
-          try {
-            await partial.delete();
-          } catch (_) {}
-        }
-        if (attempt < maxAttempts) {
-          onProgress?.call(0.0, 'Tentativa $attempt/$maxAttempts falhou; tentando novamente...');
-          await Future<void>.delayed(Duration(milliseconds: 500 * attempt));
-        }
-      }
+    if (!allowedHosts.contains(uri.host.toLowerCase())) {
+      throw FormatException('Host de download não autorizado: ${uri.host}');
     }
-    throw StateError('Falha ao baixar após $maxAttempts tentativas: $lastError');
+    return uri;
   }
 
-  Future<void> _downloadOnce(
-    Uri uri,
-    File partial,
-    int? expectedSizeBytes,
-    ProgressCallback? onProgress,
-  ) async {
-    final req = http.Request('GET', uri);
-    final resp = await _client.send(req).timeout(const Duration(seconds: 60));
-    if (resp.statusCode != 200) {
-      throw HttpException('Erro ao baixar pacote (HTTP ${resp.statusCode}).', uri: uri);
+  Future<File> downloadVerified({
+    required String url,
+    required String fileName,
+    required int expectedSize,
+    required String expectedSha256,
+    Directory? destinationDir,
+    void Function(int received, int total)? onProgress,
+  }) async {
+    final uri = validateHttpsUrl(url);
+    final dir = destinationDir ?? paths.staging;
+    await dir.create(recursive: true);
+
+    final finalFile = File(p.join(dir.path, fileName));
+    final expectedLower = expectedSha256.trim().toLowerCase();
+
+    // Reuse cached file only if exact size and SHA-256 already match.
+    if (await finalFile.exists()) {
+      final existingSize = await finalFile.length();
+      if (existingSize == expectedSize) {
+        final digest = await sha256.bind(finalFile.openRead()).first;
+        if (digest.toString().toLowerCase() == expectedLower) {
+          onProgress?.call(expectedSize, expectedSize);
+          return finalFile;
+        }
+      }
+      await finalFile.delete();
     }
 
-    final total = resp.contentLength ?? expectedSizeBytes ?? 0;
-    var received = 0;
-    final sink = partial.openWrite();
+    final partFile = File('${finalFile.path}.part');
+    if (await partFile.exists()) {
+      await partFile.delete();
+    }
+
+    final client = TrustedHttpClientFactory.create();
     try {
-      await for (final chunk in resp.stream.timeout(const Duration(seconds: 45))) {
-        received += chunk.length;
-        if (expectedSizeBytes != null && expectedSizeBytes > 0 && received > expectedSizeBytes) {
-          throw StateError('Arquivo excedeu o tamanho esperado ($expectedSizeBytes bytes).');
+      await log.info('Baixando $fileName de ${uri.host}...');
+      var currentUri = uri;
+      HttpClientResponse? response;
+      for (var redirects = 0; redirects < 6; redirects++) {
+        final request = await client.getUrl(currentUri);
+        request.followRedirects = false;
+        final res = await request.close();
+        if (res.isRedirect &&
+            res.headers.value(HttpHeaders.locationHeader) != null) {
+          final next = currentUri.resolve(
+            res.headers.value(HttpHeaders.locationHeader)!,
+          );
+          validateHttpsUrl(next.toString());
+          await res.drain<void>();
+          currentUri = next;
+          continue;
         }
-        sink.add(chunk);
-        if (onProgress != null && total > 0) {
-          final pct = (received / total).clamp(0.0, 1.0);
-          final mbRec = (received / (1024 * 1024)).toStringAsFixed(1);
-          final mbTot = (total / (1024 * 1024)).toStringAsFixed(1);
-          onProgress(pct, 'Baixando... $mbRec / $mbTot MB');
-        }
+        response = res;
+        break;
       }
-      await sink.flush();
-    } finally {
-      await sink.close();
-    }
-  }
 
-  Future<void> _verifyFile(
-    File file,
-    String expectedSha256,
-    int? expectedSizeBytes,
-    ProgressCallback? onProgress,
-  ) async {
-    final actualSize = await file.length();
-    if (expectedSizeBytes != null && expectedSizeBytes > 0 && actualSize != expectedSizeBytes) {
-      await file.delete();
-      throw StateError(
-        'Tamanho divergente após download: esperado $expectedSizeBytes B, obtido $actualSize B.',
-      );
-    }
-
-    if (expectedSha256.isNotEmpty) {
-      onProgress?.call(1.0, 'Verificando integridade SHA-256...');
-      final actualHash = await sha256File(file.path);
-      if (actualHash != expectedSha256.toLowerCase()) {
-        await file.delete();
-        throw StateError(
-          'SHA-256 inválido após download (esperado ${expectedSha256.substring(0, 12)}..., obtido ${actualHash.substring(0, 12)}...).',
+      if (response == null) {
+        throw HttpException(
+          'Excesso de redirecionamentos ao baixar $fileName.',
         );
       }
+      if (response.statusCode != HttpStatus.ok) {
+        throw HttpException(
+          'Falha HTTP ${response.statusCode} ao baixar $fileName.',
+        );
+      }
+
+      final sink = partFile.openWrite();
+      var received = 0;
+      try {
+        await for (final chunk in response) {
+          received += chunk.length;
+          if (received > expectedSize) {
+            throw FormatException(
+              'Download de $fileName excedeu o tamanho esperado ($expectedSize bytes).',
+            );
+          }
+          sink.add(chunk);
+          onProgress?.call(received, expectedSize);
+        }
+      } finally {
+        await sink.flush();
+        await sink.close();
+      }
+
+      if (received != expectedSize) {
+        throw FormatException(
+          'Tamanho divergente para $fileName: $received != $expectedSize bytes.',
+        );
+      }
+
+      final actualDigest = await sha256.bind(partFile.openRead()).first;
+      if (actualDigest.toString().toLowerCase() != expectedLower) {
+        throw FormatException('SHA-256 inválido para $fileName.');
+      }
+
+      if (await finalFile.exists()) {
+        await finalFile.delete();
+      }
+      await partFile.rename(finalFile.path);
+      await log.info(
+        'Download verificado com SHA-256: $fileName ($expectedSize bytes).',
+      );
+      return finalFile;
+    } catch (error) {
+      if (await partFile.exists()) {
+        await partFile.delete();
+      }
+      rethrow;
+    } finally {
+      client.close(force: true);
     }
   }
-
-  void dispose() => _client.close();
 }

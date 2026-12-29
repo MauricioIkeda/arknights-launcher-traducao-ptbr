@@ -56,7 +56,10 @@ void main() {
     expect(res.info['type_count'], 2);
 
     final outBd = ByteData.sublistView(res.bytes);
-    expect(outBd.getUint32(MetadataV29Normalizer.typeDefSizeOffset, Endian.little), 2 * 88);
+    expect(
+      outBd.getUint32(MetadataV29Normalizer.typeDefSizeOffset, Endian.little),
+      2 * 88,
+    );
     // Sentinel preserved at 87 and 175
     expect(res.bytes[176 + 87], 2);
     expect(res.bytes[176 + 88 + 87], 2);

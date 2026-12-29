@@ -1,144 +1,112 @@
-import 'dart:convert';
-import 'dart:io';
-
-class OfficialFileBaseline {
-  const OfficialFileBaseline({
+class InstalledFileRecord {
+  const InstalledFileRecord({
+    required this.relativePath,
+    required this.size,
     required this.sha256,
-    required this.bytes,
   });
 
+  final String relativePath;
+  final int size;
   final String sha256;
-  final int bytes;
 
-  factory OfficialFileBaseline.fromJson(Map<String, dynamic> json) =>
-      OfficialFileBaseline(
-        sha256: (json['sha256'] as String? ?? '').toLowerCase(),
-        bytes: (json['bytes'] as num? ?? 0).toInt(),
-      );
-
-  Map<String, dynamic> toJson() => {
-        'sha256': sha256,
-        'bytes': bytes,
-      };
-}
-
-class TrackedOwnedFile {
-  const TrackedOwnedFile({
-    required this.path,
-    required this.sha256,
-    required this.bytes,
-    required this.role,
-    this.mutable = false,
-    this.sourceSha256,
-  });
-
-  final String path;
-  final String sha256;
-  final int bytes;
-  final String role;
-  final bool mutable;
-  final String? sourceSha256;
-
-  factory TrackedOwnedFile.fromJson(Map<String, dynamic> json) => TrackedOwnedFile(
-        path: (json['path'] as String? ?? '').replaceAll('\\', '/'),
-        sha256: (json['sha256'] as String? ?? '').toLowerCase(),
-        bytes: (json['bytes'] as num? ?? 0).toInt(),
-        role: json['role'] as String? ?? 'unknown',
-        mutable: json['mutable'] as bool? ?? false,
-        sourceSha256: json['source_sha256'] as String?,
-      );
-
-  Map<String, dynamic> toJson() => {
-        'path': path,
-        'sha256': sha256,
-        'bytes': bytes,
-        'role': role,
-        if (mutable) 'mutable': true,
-        if (sourceSha256 != null) 'source_sha256': sourceSha256,
-      };
-}
-
-/// Interoperável com arknights-ptbr.install.json gerado por tools/ak_installer/installer.py.
-class InstallReceipt {
-  const InstallReceipt({
-    required this.schema,
-    required this.installedAt,
-    required this.bepinexArchive,
-    required this.metadataNormalization,
-    required this.officialBaseline,
-    required this.files,
-    this.translationVersion,
-  });
-
-  static const String fileName = 'arknights-ptbr.install.json';
-
-  final int schema;
-  final String installedAt;
-  final String bepinexArchive;
-  final Map<String, dynamic> metadataNormalization;
-  final Map<String, OfficialFileBaseline> officialBaseline;
-  final List<TrackedOwnedFile> files;
-  final String? translationVersion;
-
-  factory InstallReceipt.fromJson(Map<String, dynamic> json) {
-    final baseline = <String, OfficialFileBaseline>{};
-    final rawBase = json['official_baseline'];
-    if (rawBase is Map<String, dynamic>) {
-      for (final entry in rawBase.entries) {
-        if (entry.value is Map<String, dynamic>) {
-          baseline[entry.key] = OfficialFileBaseline.fromJson(
-            entry.value as Map<String, dynamic>,
-          );
-        }
-      }
-    }
-
-    final rawFiles = json['files'];
-    final parsedFiles = <TrackedOwnedFile>[];
-    if (rawFiles is List) {
-      for (final item in rawFiles) {
-        if (item is Map<String, dynamic>) {
-          parsedFiles.add(TrackedOwnedFile.fromJson(item));
-        }
-      }
-    }
-
-    return InstallReceipt(
-      schema: (json['schema'] as num? ?? 1).toInt(),
-      installedAt: json['installed_at'] as String? ?? '',
-      bepinexArchive: json['bepinex_archive'] as String? ?? '',
-      metadataNormalization:
-          json['metadata_normalization'] is Map<String, dynamic>
-              ? json['metadata_normalization'] as Map<String, dynamic>
-              : const {},
-      officialBaseline: baseline,
-      files: parsedFiles,
-      translationVersion: json['translation_version'] as String?,
+  factory InstalledFileRecord.fromJson(Map<String, dynamic> json) {
+    return InstalledFileRecord(
+      relativePath: (json['relativePath'] as String? ?? '').replaceAll(
+        '\\',
+        '/',
+      ),
+      size: (json['size'] as num?)?.toInt() ?? 0,
+      sha256: (json['sha256'] as String? ?? '').toLowerCase(),
     );
   }
 
   Map<String, dynamic> toJson() => {
-        'schema': schema,
-        'installed_at': installedAt,
-        'bepinex_archive': bepinexArchive,
-        if (translationVersion != null) 'translation_version': translationVersion,
-        'metadata_normalization': metadataNormalization,
-        'official_baseline': officialBaseline.map((k, v) => MapEntry(k, v.toJson())),
-        'files': files.map((f) => f.toJson()).toList(),
-      };
+    'relativePath': relativePath,
+    'size': size,
+    'sha256': sha256,
+  };
+}
 
-  static Future<InstallReceipt?> readFromGameDir(String gameDir) async {
-    final file = File('$gameDir${Platform.pathSeparator}$fileName');
-    if (!await file.exists()) return null;
-    final raw = await file.readAsString();
-    final decoded = jsonDecode(raw);
-    if (decoded is! Map<String, dynamic>) return null;
-    return InstallReceipt.fromJson(decoded);
+class InstallReceipt {
+  const InstallReceipt({
+    required this.schemaVersion,
+    required this.installationId,
+    required this.canonicalGameDir,
+    required this.translationVersion,
+    required this.gameVersion,
+    required this.sourceHash,
+    required this.publishedAtUtc,
+    required this.installedAtUtc,
+    required this.metadataOriginalSha256,
+    required this.metadataNormalizedSha256,
+    required this.installedFiles,
+    required this.backedUpOriginals,
+    required this.createdDirectories,
+  });
+
+  final int schemaVersion;
+  final String installationId;
+  final String canonicalGameDir;
+  final String translationVersion;
+  final String gameVersion;
+  final String? sourceHash;
+  final DateTime? publishedAtUtc;
+  final DateTime installedAtUtc;
+  final String? metadataOriginalSha256;
+  final String? metadataNormalizedSha256;
+  final List<InstalledFileRecord> installedFiles;
+  final List<String> backedUpOriginals;
+  final List<String> createdDirectories;
+
+  factory InstallReceipt.fromJson(Map<String, dynamic> json) {
+    final files = (json['installedFiles'] as List<dynamic>? ?? const [])
+        .whereType<Map>()
+        .map((e) => InstalledFileRecord.fromJson(Map<String, dynamic>.from(e)))
+        .toList();
+    return InstallReceipt(
+      schemaVersion: (json['schemaVersion'] as num?)?.toInt() ?? 2,
+      installationId: json['installationId'] as String? ?? '',
+      canonicalGameDir: json['canonicalGameDir'] as String? ?? '',
+      translationVersion: json['translationVersion'] as String? ?? '',
+      gameVersion: json['gameVersion'] as String? ?? '',
+      sourceHash: json['sourceHash'] as String?,
+      publishedAtUtc: (json['publishedAtUtc'] as String?)?.isNotEmpty == true
+          ? DateTime.parse(json['publishedAtUtc'] as String).toUtc()
+          : null,
+      installedAtUtc: DateTime.parse(
+        json['installedAtUtc'] as String? ??
+            DateTime.now().toUtc().toIso8601String(),
+      ).toUtc(),
+      metadataOriginalSha256: json['metadataOriginalSha256'] as String?,
+      metadataNormalizedSha256: json['metadataNormalizedSha256'] as String?,
+      installedFiles: files,
+      backedUpOriginals:
+          (json['backedUpOriginals'] as List<dynamic>? ?? const [])
+              .map((e) => e.toString().replaceAll('\\', '/'))
+              .toList(),
+      createdDirectories:
+          (json['createdDirectories'] as List<dynamic>? ?? const [])
+              .map((e) => e.toString().replaceAll('\\', '/'))
+              .toList(),
+    );
   }
 
-  Future<void> writeToGameDir(String gameDir) async {
-    final file = File('$gameDir${Platform.pathSeparator}$fileName');
-    const encoder = JsonEncoder.withIndent('  ');
-    await file.writeAsString('${encoder.convert(toJson())}\n');
-  }
+  Map<String, dynamic> toJson() => {
+    'schemaVersion': schemaVersion,
+    'installationId': installationId,
+    'canonicalGameDir': canonicalGameDir,
+    'translationVersion': translationVersion,
+    'gameVersion': gameVersion,
+    if (sourceHash != null) 'sourceHash': sourceHash,
+    if (publishedAtUtc != null)
+      'publishedAtUtc': publishedAtUtc!.toUtc().toIso8601String(),
+    'installedAtUtc': installedAtUtc.toUtc().toIso8601String(),
+    if (metadataOriginalSha256 != null)
+      'metadataOriginalSha256': metadataOriginalSha256,
+    if (metadataNormalizedSha256 != null)
+      'metadataNormalizedSha256': metadataNormalizedSha256,
+    'installedFiles': installedFiles.map((e) => e.toJson()).toList(),
+    'backedUpOriginals': backedUpOriginals,
+    'createdDirectories': createdDirectories,
+  };
 }
