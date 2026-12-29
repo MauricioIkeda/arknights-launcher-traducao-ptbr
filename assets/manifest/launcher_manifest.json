@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "0.1.0",
-  "publishedAt": "2026-12-29T00:28:22Z",
+  "version": "1.0.0",
+  "publishedAt": "2026-12-29T01:11:51Z",
   "installer": {
-    "url": "https://github.com/MauricioIkeda/arknights-launcher-traducao-ptbr/releases/download/v0.1.0/Arknights-Launcher-Traducao-PTBR-Setup.exe",
-    "size": 11530425,
-    "sha256": "8b02c11e107d994e6e899d9b02aa63148d631f9138a8843140da8c35c072f5d2"
+    "url": "https://github.com/MauricioIkeda/arknights-launcher-traducao-ptbr/releases/download/v1.0.0/Arknights-Launcher-Traducao-PTBR-Setup.exe",
+    "size": 15115996,
+    "sha256": "4b3232a958ffba31c362d23f95ee7e8e16415b2cfe04bd66fc1ac03dba10e157"
   },
-  "releaseNotes": "Atualização do Arknights Launcher Tradução PT-BR 0.1.0.",
+  "releaseNotes": "Atualização do launcher 1.0.0.",
   "mandatory": true
 }
