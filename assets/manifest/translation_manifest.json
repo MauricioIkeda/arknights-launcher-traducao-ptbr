@@ -1,9 +1,94 @@
 {
   "schemaVersion": 2,
-  "translationVersion": "",
-  "publishedAt": "2026-12-29T00:00:00Z",
+  "translationVersion": "ak-auto-20261229-011750-3b5ca4373f70",
+  "publishedAt": "2026-12-29T01:17:50Z",
   "gameVersion": "043.0.0",
-  "placeholder": true,
-  "releaseNotes": "Aguardando primeira release oficial em arknights-ptbr-releases.",
-  "files": {}
+  "releaseNotes": "Primeira release distribuída pelo novo fluxo automatizado em 3 repositórios. Inclui tipografia Barlow Condensed Medium, prévia contextual por ocorrência AVG, 9 sprites PT-BR do menu inicial (tema diurno), catálogo consolidado V48 (8/8 capítulos principais, 10 zonas centrais e 20 ajustes de botões curtos), zero erros de validação de tags e placeholders.",
+  "packages": {
+    "translation": {
+      "fileName": "arknights-ptbr-ak-auto-20261229-011750-3b5ca4373f70.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-011750-3b5ca4373f70/arknights-ptbr-ak-auto-20261229-011750-3b5ca4373f70.zip",
+      "size": 8342223,
+      "sha256": "898587fdd16023e7250d1f0dbdb95f6b159616ad160afb2db8f6824e69908ed3"
+    },
+    "bepinex": {
+      "fileName": "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-011750-3b5ca4373f70/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
+      "size": 34339235,
+      "sha256": "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4"
+    },
+    "unityLibs": {
+      "fileName": "2021.3.39.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261229-011750-3b5ca4373f70/2021.3.39.zip",
+      "size": 1691092,
+      "sha256": "241633520b0aa252215efca4eced19e3f3c43aaaa083a32f801a65da0461cbb0"
+    }
+  },
+  "files": {
+    "ArknightsPTBR/ArknightsPTBR.Runtime.dll": {
+      "size": 99328,
+      "sha256": "50ff063be53ac87142f05b5980064ececff80e12c1c5c70ecfd959c9cbd4365e"
+    },
+    "ArknightsPTBR/fonts/OFL-BarlowCondensed.txt": {
+      "size": 4377,
+      "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
+    },
+    "ArknightsPTBR/fonts/OFL-SairaCondensed.txt": {
+      "size": 4403,
+      "sha256": "0e2ccc5da1dd979f08ba82bca2fb61592506a1e58d3cbfc26d904f0db71bd812"
+    },
+    "ArknightsPTBR/fonts/ptbr-fonts.bundle": {
+      "size": 428448,
+      "sha256": "4a724fbfd0534558418771748b48843d1f6b36064bcfb27e1695dc270ab33562"
+    },
+    "ArknightsPTBR/ptbr-context-preview.json": {
+      "size": 30563183,
+      "sha256": "ec0458ceb94a6dbb8ea779ec4c36958b4e9545b2b41eba86132adc49a400163d"
+    },
+    "ArknightsPTBR/ptbr-pack.json": {
+      "size": 2746923,
+      "sha256": "6b8b87b7ec120ae121993de4c7b62cb7908e056f09e9e638487d51d815ce86ed"
+    },
+    "ArknightsPTBR/ptbr-typography.json": {
+      "size": 422,
+      "sha256": "6909e8698edb7a47aeebcb6761826953c93203fffbebc257cf31fcece9ee4f20"
+    },
+    "ArknightsPTBR/sprites/btn_char_repo.png": {
+      "size": 21643,
+      "sha256": "ea4d71dfad2651fb11a1f36d6616d182ea63a0d8a612d6a69a683f0ccc055e3f"
+    },
+    "ArknightsPTBR/sprites/btn_friend.png": {
+      "size": 10081,
+      "sha256": "1be800b2c345d6e0ba2c9f512db0c0018b9adf1b30835b5f1ad0e7c9e2de1e0f"
+    },
+    "ArknightsPTBR/sprites/btn_handlbook.png": {
+      "size": 10596,
+      "sha256": "15464bfc0675ac66966e292b1c48c57f4c5d08d5db62ffbda39609a07dca1a87"
+    },
+    "ArknightsPTBR/sprites/btn_invectory.png": {
+      "size": 7540,
+      "sha256": "e80ae3bfef153072f41eed3ab2293566b9c463e089e1008805ea1de5da41c5bf"
+    },
+    "ArknightsPTBR/sprites/btn_mission.png": {
+      "size": 14211,
+      "sha256": "ec659293a2b676e5dee9acb3e61941292ff5280c15704fab5bdb8b26893eaad6"
+    },
+    "ArknightsPTBR/sprites/btn_recruit_advanced.png": {
+      "size": 14381,
+      "sha256": "c9fd4928d63cebcdfd368b7b6b30f86a453029351ba2506e2d751114f3d1ae8b"
+    },
+    "ArknightsPTBR/sprites/btn_recruit_normal.png": {
+      "size": 12171,
+      "sha256": "05742238924f9d42baaecbfd04a80110f7a616f868f3ae98fa26e15f278a1d69"
+    },
+    "ArknightsPTBR/sprites/btn_shop.png": {
+      "size": 15579,
+      "sha256": "f6db97584f55c4a6a93d12a0a5e1ba8d2808a6290285e5171979642f056ce618"
+    },
+    "ArknightsPTBR/sprites/btn_squad.png": {
+      "size": 17587,
+      "sha256": "7c43ff523cc2c3d9af877f8aaf0e40a6a6c2ecd4d8703a0f4bf86d3202e8eda2"
+    }
+  },
+  "sourceHash": "3b5ca4373f70f9758fa0b680507eaaeac82e83d9f4fcc270c89bd739654efc54"
 }
