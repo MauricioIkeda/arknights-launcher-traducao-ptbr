@@ -1,25 +1,25 @@
 {
   "schemaVersion": 2,
-  "translationVersion": "ak-auto-20261230-225132-9ebd586650ed",
-  "publishedAt": "2026-12-30T22:51:32Z",
+  "translationVersion": "ak-auto-20261230-231251-f62bd2a19eaa",
+  "publishedAt": "2026-12-30T23:12:51Z",
   "gameVersion": "043.0.0",
-  "releaseNotes": "Fechamento editorial em 2 passadas independentes (100% EN x PT-BR) de todas as 1.294 entradas restantes de table:item_table (952 pares distintos: 160 nomes, 57 usos e 735 descricoes de Tokens de Operadores e itens, 45 entry_ids corrigidos na Passada 2), elevando item_table para 4.423/4.423 (100,0%, 19a tabela completa) + correcao das 6 entradas legadas 'Suffering' em enemyduelbattle.ab (ui_i18n:main_text). Catalogo atinge 87.884 aprovadas e 53.464 revisoes semanticas.",
+  "releaseNotes": "Fechamento editorial em 2 passadas independentes (100% EN x PT-BR) de todas as 1.524 entradas restantes de table:shop_client_table (844 pares distintos: 503 tagName, 42 displayName e 299 falas distintas da Closure; 95 entry_ids corrigidos na Passada 2), elevando shop_client_table para 3.348/3.348 (100,0%, 20a tabela completa). Catalogo atinge 89.408 aprovadas e 54.988 revisoes semanticas.",
   "packages": {
     "translation": {
-      "fileName": "arknights-ptbr-ak-auto-20261230-225132-9ebd586650ed.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-225132-9ebd586650ed/arknights-ptbr-ak-auto-20261230-225132-9ebd586650ed.zip",
-      "size": 9168046,
-      "sha256": "84f9e2c3e6f2622d003e41d98ca7f1706f3dac72e7d8664acba31fa23305d404"
+      "fileName": "arknights-ptbr-ak-auto-20261230-231251-f62bd2a19eaa.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-231251-f62bd2a19eaa/arknights-ptbr-ak-auto-20261230-231251-f62bd2a19eaa.zip",
+      "size": 9213380,
+      "sha256": "448bebed873db5bbafdfccaa474ff768e3d0df7ea47c6db8b106ea260d0c0c75"
     },
     "bepinex": {
       "fileName": "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-225132-9ebd586650ed/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-231251-f62bd2a19eaa/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
       "size": 34339235,
       "sha256": "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4"
     },
     "unityLibs": {
       "fileName": "2021.3.39.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-225132-9ebd586650ed/2021.3.39.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-231251-f62bd2a19eaa/2021.3.39.zip",
       "size": 1691092,
       "sha256": "241633520b0aa252215efca4eced19e3f3c43aaaa083a32f801a65da0461cbb0"
     }
@@ -27,7 +27,7 @@
   "files": {
     "ArknightsPTBR/ArknightsPTBR.Runtime.dll": {
       "size": 104960,
-      "sha256": "a1084090302a859b102cb815100f32bfabbbcf64a095adae58e9036a027d6671"
+      "sha256": "7d1eb78b2760a4b19d06cf0b6aafd43af3c1d390e5dcccc9022fac66b81a0373"
     },
     "ArknightsPTBR/fonts/OFL-BarlowCondensed.txt": {
       "size": 4377,
@@ -46,8 +46,8 @@
       "sha256": "ffed686ebed1acc87854d0fbe9cf42a458c6b332a584f14887a5cf1ddbb7a868"
     },
     "ArknightsPTBR/ptbr-pack.json": {
-      "size": 3732678,
-      "sha256": "f22376224f8a4b5140114a6f93f534d6f0a3a468eff9ebba467c4fcdb417c245"
+      "size": 3846910,
+      "sha256": "b7535eb05e13bbd173b30be24cc55cae48ba71bbffa501253b5f7dbdd55184c9"
     },
     "ArknightsPTBR/ptbr-typography.json": {
       "size": 422,
@@ -162,5 +162,5 @@
       "sha256": "074b4a7220a78482e1165e35457906a6f3fd0213edc90ac2aa035b1f31839cf0"
     }
   },
-  "sourceHash": "9ebd586650ed5cb4e62736855a4ae9386f9569d046e9a214c4b330d1e817d897"
+  "sourceHash": "f62bd2a19eaa6fb771582beebed653a3e86bc74d0bed8697eae2a9ae31bacc97"
 }
