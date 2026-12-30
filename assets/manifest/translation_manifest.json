@@ -1,25 +1,25 @@
 {
   "schemaVersion": 2,
-  "translationVersion": "ak-auto-20261230-034156-1972bea4ad62",
-  "publishedAt": "2026-12-30T03:41:56Z",
+  "translationVersion": "ak-auto-20261230-035741-df7bf9ee1fa8",
+  "publishedAt": "2026-12-30T03:57:41Z",
   "gameVersion": "043.0.0",
-  "releaseNotes": "Auditoria semântica completa linha a linha EN x PT-BR do Cap. 4 (1.267/1.267, 21 correções) e Cap. 5 (1.214/1.214, 14 correções), elevando semantic_reviews para 6.619 entradas (Guias + Cap. 0 a Cap. 5 100% revisados).",
+  "releaseNotes": "Adiciona --distinct ao studio export-audit e conclui a auditoria semântica completa linha a linha EN x PT-BR de todas as 18 tabelas centrais 100% traduzidas (3.513 entradas / 1.212 pares distintos, 33 correções em 249 linhas), elevando semantic_reviews para 10.132.",
   "packages": {
     "translation": {
-      "fileName": "arknights-ptbr-ak-auto-20261230-034156-1972bea4ad62.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-034156-1972bea4ad62/arknights-ptbr-ak-auto-20261230-034156-1972bea4ad62.zip",
-      "size": 9013327,
-      "sha256": "a8508acdc42b1d24c60fbf8ed0f6633c25e50996e8ff8e22a68410f5c04291dd"
+      "fileName": "arknights-ptbr-ak-auto-20261230-035741-df7bf9ee1fa8.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-035741-df7bf9ee1fa8/arknights-ptbr-ak-auto-20261230-035741-df7bf9ee1fa8.zip",
+      "size": 9013428,
+      "sha256": "ae60aea8e676045421eddfaf2531cfa7ba457b8bcc898adfb74595f7d8162635"
     },
     "bepinex": {
       "fileName": "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-034156-1972bea4ad62/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-035741-df7bf9ee1fa8/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
       "size": 34339235,
       "sha256": "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4"
     },
     "unityLibs": {
       "fileName": "2021.3.39.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-034156-1972bea4ad62/2021.3.39.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-035741-df7bf9ee1fa8/2021.3.39.zip",
       "size": 1691092,
       "sha256": "241633520b0aa252215efca4eced19e3f3c43aaaa083a32f801a65da0461cbb0"
     }
@@ -27,7 +27,7 @@
   "files": {
     "ArknightsPTBR/ArknightsPTBR.Runtime.dll": {
       "size": 104960,
-      "sha256": "4a1268697937e21ef7753baa530bf8527605a3e1ba52b4d189fcc6b6c65bb508"
+      "sha256": "717d6e1fc5e09526ce355d69c4bf30553d9e44f0d998fa5a13689224b4f144f3"
     },
     "ArknightsPTBR/fonts/OFL-BarlowCondensed.txt": {
       "size": 4377,
@@ -46,8 +46,8 @@
       "sha256": "9832022c3ef61ea6f60e92edc84252d9edbf2f23ac9934c896a505220b2164ce"
     },
     "ArknightsPTBR/ptbr-pack.json": {
-      "size": 3334062,
-      "sha256": "8cbc45a52d709ef167e3dd492694db7b41c455d4ff73afdad733943e4945c101"
+      "size": 3334432,
+      "sha256": "b722663ae8733ac72b52c97334ab69036b1802fb6501b128b7bda53ff5e5ed4d"
     },
     "ArknightsPTBR/ptbr-typography.json": {
       "size": 422,
@@ -162,5 +162,5 @@
       "sha256": "074b4a7220a78482e1165e35457906a6f3fd0213edc90ac2aa035b1f31839cf0"
     }
   },
-  "sourceHash": "1972bea4ad62982d0b3ffd0931e67d7e29736b1308a90c6ac398b678957e3964"
+  "sourceHash": "df7bf9ee1fa8ee69b14acb298527ec54c6efeb0c5e74073d7594cb3ed055b012"
 }
