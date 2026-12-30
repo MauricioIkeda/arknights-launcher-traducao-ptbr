@@ -1,25 +1,25 @@
 {
   "schemaVersion": 2,
-  "translationVersion": "ak-auto-20261230-043724-7357bf475267",
-  "publishedAt": "2026-12-30T04:37:24Z",
+  "translationVersion": "ak-auto-20261230-125520-e3d86cad325d",
+  "publishedAt": "2026-12-30T12:55:20Z",
   "gameVersion": "043.0.0",
-  "releaseNotes": "Revisão semântica 100% EN x PT-BR do Capítulo 7 (obt/main/level_main_07*, 3.231/3.231 entradas revisadas, 59 correções: padronização masculina de L.G.D., artigos em 'o Doutor'/'Dr. -> Doutor', reticências, travessões, concordância em 'o jeito maternal', fidelidade e pontuação) + promoção dos 3 drafts finais. Total: 27.419 revisões semânticas, 65.914 aprovadas.",
+  "releaseNotes": "Revisão semântica 100% EN x PT-BR do Capítulo 8 (obt/main/level_main_08*, 4.069/4.069 entradas revisadas, 76 correções: L.G.D. masculino, Doutora para Kal'tsit em Chard, Doutor {@nickname}, concordância de Mephisto/Kashchey, fidelidade, pontuação e padronização Hm->Hum/Ahem->Cof cof). Fecha 100% dos capítulos principais do Arco 1 (Cap. 0-8 + obt/guide/ + obt/tutorial/). Total: 31.488 revisões semânticas.",
   "packages": {
     "translation": {
-      "fileName": "arknights-ptbr-ak-auto-20261230-043724-7357bf475267.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-043724-7357bf475267/arknights-ptbr-ak-auto-20261230-043724-7357bf475267.zip",
-      "size": 9013527,
-      "sha256": "3ea5e3a8649002c9e2a5e7271cdcd8cdce59840418136dbc332d5309019ac21b"
+      "fileName": "arknights-ptbr-ak-auto-20261230-125520-e3d86cad325d.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-125520-e3d86cad325d/arknights-ptbr-ak-auto-20261230-125520-e3d86cad325d.zip",
+      "size": 9013573,
+      "sha256": "2d88d14bf3841c968903b689f1e6456577f3bb4e9a237aae847dd650346f05b1"
     },
     "bepinex": {
       "fileName": "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-043724-7357bf475267/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-125520-e3d86cad325d/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
       "size": 34339235,
       "sha256": "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4"
     },
     "unityLibs": {
       "fileName": "2021.3.39.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-043724-7357bf475267/2021.3.39.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-125520-e3d86cad325d/2021.3.39.zip",
       "size": 1691092,
       "sha256": "241633520b0aa252215efca4eced19e3f3c43aaaa083a32f801a65da0461cbb0"
     }
@@ -27,7 +27,7 @@
   "files": {
     "ArknightsPTBR/ArknightsPTBR.Runtime.dll": {
       "size": 104960,
-      "sha256": "e37f53b2c3a5d19b9851c555426450c5e5fe1ea0bd7a45b4c7ba1414e3053e37"
+      "sha256": "6f5bc9e10ff9fa52e6ddd1719c3d8bb0b01b73f3baba87d33afd07653069376f"
     },
     "ArknightsPTBR/fonts/OFL-BarlowCondensed.txt": {
       "size": 4377,
@@ -42,12 +42,12 @@
       "sha256": "4a724fbfd0534558418771748b48843d1f6b36064bcfb27e1695dc270ab33562"
     },
     "ArknightsPTBR/ptbr-context-preview.json": {
-      "size": 32003003,
-      "sha256": "204193d3a88f606825c7d65dcde88a65fb0e1957e4833d915611e07a2d441417"
+      "size": 32003059,
+      "sha256": "a98ae05034d6308c0cb44d3347734b37ebc2fe7eb9ecb165ea73b7122c4d9959"
     },
     "ArknightsPTBR/ptbr-pack.json": {
       "size": 3334654,
-      "sha256": "035f8571a4dbf0d85f60d1195e8d9859a0f5f65d78d10ee23b698e707b66f664"
+      "sha256": "eda4c7ec259c8b9020e41691c897e0c1c8e3ce8c2089ff7a125752f7e73750c5"
     },
     "ArknightsPTBR/ptbr-typography.json": {
       "size": 422,
@@ -162,5 +162,5 @@
       "sha256": "074b4a7220a78482e1165e35457906a6f3fd0213edc90ac2aa035b1f31839cf0"
     }
   },
-  "sourceHash": "7357bf47526741a959dc2deeb4965d11e837f03b41f77dcc8a716e0d579e7cb2"
+  "sourceHash": "e3d86cad325d049192da6446a99d871f0dab1bfdae87e064a0bebeb42e3b05d5"
 }
