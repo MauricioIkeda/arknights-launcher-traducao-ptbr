@@ -1,25 +1,25 @@
 {
   "schemaVersion": 2,
-  "translationVersion": "ak-auto-20261230-035741-df7bf9ee1fa8",
-  "publishedAt": "2026-12-30T03:57:41Z",
+  "translationVersion": "ak-auto-20261230-040648-fbbca1964b34",
+  "publishedAt": "2026-12-30T04:06:48Z",
   "gameVersion": "043.0.0",
-  "releaseNotes": "Adiciona --distinct ao studio export-audit e conclui a auditoria semântica completa linha a linha EN x PT-BR de todas as 18 tabelas centrais 100% traduzidas (3.513 entradas / 1.212 pares distintos, 33 correções em 249 linhas), elevando semantic_reviews para 10.132.",
+  "releaseNotes": "Auditoria semântica 100% EN x PT-BR de ui_i18n:init_text (581 entradas, 6 correções em 9 linhas), table:mission_table (1.374 entradas, 1 correção em guide_55) e story:obt/tutorial/ (908 entradas, 15 correções, promoção integral draft -> approved). semantic_reviews: 10.132 -> 12.995; approved: 59.838 -> 60.746; 0 erros QA.",
   "packages": {
     "translation": {
-      "fileName": "arknights-ptbr-ak-auto-20261230-035741-df7bf9ee1fa8.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-035741-df7bf9ee1fa8/arknights-ptbr-ak-auto-20261230-035741-df7bf9ee1fa8.zip",
-      "size": 9013428,
-      "sha256": "ae60aea8e676045421eddfaf2531cfa7ba457b8bcc898adfb74595f7d8162635"
+      "fileName": "arknights-ptbr-ak-auto-20261230-040648-fbbca1964b34.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-040648-fbbca1964b34/arknights-ptbr-ak-auto-20261230-040648-fbbca1964b34.zip",
+      "size": 9013496,
+      "sha256": "c2fcf07b57abf1694760574b59aced51effc561db6392bbfb0a273c13f10f1a9"
     },
     "bepinex": {
       "fileName": "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-035741-df7bf9ee1fa8/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-040648-fbbca1964b34/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
       "size": 34339235,
       "sha256": "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4"
     },
     "unityLibs": {
       "fileName": "2021.3.39.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-035741-df7bf9ee1fa8/2021.3.39.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-040648-fbbca1964b34/2021.3.39.zip",
       "size": 1691092,
       "sha256": "241633520b0aa252215efca4eced19e3f3c43aaaa083a32f801a65da0461cbb0"
     }
@@ -27,7 +27,7 @@
   "files": {
     "ArknightsPTBR/ArknightsPTBR.Runtime.dll": {
       "size": 104960,
-      "sha256": "717d6e1fc5e09526ce355d69c4bf30553d9e44f0d998fa5a13689224b4f144f3"
+      "sha256": "1dd4344b78ffbdf72902cff72ca41ac8bf6c3af5d68313f19bc39a7fd41fd59f"
     },
     "ArknightsPTBR/fonts/OFL-BarlowCondensed.txt": {
       "size": 4377,
@@ -42,12 +42,12 @@
       "sha256": "4a724fbfd0534558418771748b48843d1f6b36064bcfb27e1695dc270ab33562"
     },
     "ArknightsPTBR/ptbr-context-preview.json": {
-      "size": 32000087,
-      "sha256": "9832022c3ef61ea6f60e92edc84252d9edbf2f23ac9934c896a505220b2164ce"
+      "size": 32002854,
+      "sha256": "e4e48c941e9e9a7b88f171049e3c1670677c84219ec64d2652d5dae3790af881"
     },
     "ArknightsPTBR/ptbr-pack.json": {
-      "size": 3334432,
-      "sha256": "b722663ae8733ac72b52c97334ab69036b1802fb6501b128b7bda53ff5e5ed4d"
+      "size": 3334592,
+      "sha256": "c1531d5b19e1486b827af2746fb1e6d580a2cb5013dad5d08d641d5859b1cc91"
     },
     "ArknightsPTBR/ptbr-typography.json": {
       "size": 422,
@@ -162,5 +162,5 @@
       "sha256": "074b4a7220a78482e1165e35457906a6f3fd0213edc90ac2aa035b1f31839cf0"
     }
   },
-  "sourceHash": "df7bf9ee1fa8ee69b14acb298527ec54c6efeb0c5e74073d7594cb3ed055b012"
+  "sourceHash": "fbbca1964b340f7c29af3e193981a7760efb54b67d02d0d9b25cd8c5da6c5348"
 }
