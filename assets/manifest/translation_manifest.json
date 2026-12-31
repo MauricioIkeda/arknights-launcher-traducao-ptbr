@@ -1,25 +1,25 @@
 {
   "schemaVersion": 2,
-  "translationVersion": "ak-auto-20261230-232916-913ae8f141b1",
-  "publishedAt": "2026-12-30T23:29:16Z",
+  "translationVersion": "ak-auto-20261231-042842-3bfcd1f44945",
+  "publishedAt": "2026-12-31T04:28:42Z",
   "gameVersion": "043.0.0",
-  "releaseNotes": "Fecha 100% de skill_table (21.431/21.431, 21a tabela completa) com +3.222 entradas (1.357 pares distintos) em 2 passadas independentes EN x PT-BR. Passada 2 corrigiu 51 distintos / 116 IDs (incl. Throttle->Comporta, within 20s->dentro de 20 s, Ave-Fera, Statuegeist, Martelo Vitoriano, Permissoes de Transferencia, Cabinseto, Unidades EC, Agua Doce, Pinça Rochosa, terreno elevado e concordancia). Total aprovado: 92.630 (58.210 revisados semanticamente).",
+  "releaseNotes": "Fecha 3 tabelas para 100% (24 tabelas completas): battle_equip_table (1.742/1.742, talentos de Modulos), climb_tower_table (770/770, Servico de Seguranca Estacionaria / SSS) e charm_table (240/240, Dossoles Holiday) com +2.382 entradas (987 pares distintos) em 2 passadas independentes EN x PT-BR. Passada 2 corrigiu 36 distintos / 50 IDs (incl. duplo negativo em -3 -> em 3, <Poison Haze> -> <Nevoa Venenosa>, falso cognato rendicao -> substitui outro, concordancia de genero de Operadores e alinhamento completo de cartas/torres SSS). Total aprovado: 95.012 (60.592 revisados semanticamente).",
   "packages": {
     "translation": {
-      "fileName": "arknights-ptbr-ak-auto-20261230-232916-913ae8f141b1.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-232916-913ae8f141b1/arknights-ptbr-ak-auto-20261230-232916-913ae8f141b1.zip",
-      "size": 9283452,
-      "sha256": "cbbc065b0db6e86f7d8cdfdc706bc67ee24024e91dd467f18e7e5140c23a0971"
+      "fileName": "arknights-ptbr-ak-auto-20261231-042842-3bfcd1f44945.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-042842-3bfcd1f44945/arknights-ptbr-ak-auto-20261231-042842-3bfcd1f44945.zip",
+      "size": 9330111,
+      "sha256": "3d474faf1add7f1634813d464f36bb3b804dddb113b398b50e9b5bd8edea4e3e"
     },
     "bepinex": {
       "fileName": "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-232916-913ae8f141b1/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-042842-3bfcd1f44945/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
       "size": 34339235,
       "sha256": "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4"
     },
     "unityLibs": {
       "fileName": "2021.3.39.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261230-232916-913ae8f141b1/2021.3.39.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-042842-3bfcd1f44945/2021.3.39.zip",
       "size": 1691092,
       "sha256": "241633520b0aa252215efca4eced19e3f3c43aaaa083a32f801a65da0461cbb0"
     }
@@ -27,7 +27,7 @@
   "files": {
     "ArknightsPTBR/ArknightsPTBR.Runtime.dll": {
       "size": 104960,
-      "sha256": "bbc1c1f8b41df638a391ed25bbded638f09c7b920653a5910adc84e195672811"
+      "sha256": "3203c8bcbeaa28643e0c2ac259c22656f865fbabcef14cbeb58fd811f3c1a8fa"
     },
     "ArknightsPTBR/fonts/OFL-BarlowCondensed.txt": {
       "size": 4377,
@@ -46,8 +46,8 @@
       "sha256": "ffed686ebed1acc87854d0fbe9cf42a458c6b332a584f14887a5cf1ddbb7a868"
     },
     "ArknightsPTBR/ptbr-pack.json": {
-      "size": 4182747,
-      "sha256": "3ef33d5aa6709d8372d7a01c81d26a857204dfb021a38ea0a1555d8b0ec8ec82"
+      "size": 4343573,
+      "sha256": "d0e602c6bec1b18ec7ea3e12febb245a00d127d4b94cc1bfd0b5bfa727daa162"
     },
     "ArknightsPTBR/ptbr-typography.json": {
       "size": 422,
@@ -162,5 +162,5 @@
       "sha256": "074b4a7220a78482e1165e35457906a6f3fd0213edc90ac2aa035b1f31839cf0"
     }
   },
-  "sourceHash": "913ae8f141b1f2de8b35284a7450cfb083246c1ed8f3d224a85d795cae6cc006"
+  "sourceHash": "3bfcd1f4494567b5b953b70c97e1eb621c54cdef9ae36ea0e4b3fff59692cdb4"
 }
