@@ -1,25 +1,25 @@
 {
   "schemaVersion": 2,
-  "translationVersion": "ak-auto-20261231-130848-8bade0078e5c",
-  "publishedAt": "2026-12-31T13:08:48Z",
+  "translationVersion": "ak-auto-20261231-132301-db46f517a7c7",
+  "publishedAt": "2026-12-31T13:23:01Z",
   "gameVersion": "043.0.0",
-  "releaseNotes": "Fecha sandbox_perm_table (Algoritmo de Recuperacao — Tales Within the Sand) em 100,0% (3.480/3.480, 28a tabela completa): +2.919 entradas (2.121 distintos) traduzidas e auditadas em 2 passadas independentes EN x PT-BR (82 distintos / 92 entry_ids corrigidos e harmonizados). Marco historico: 102.616 aprovadas, 68.196 com revisao semantica verificada, 0 drafts em ui_i18n e table.",
+  "releaseNotes": "Fecha medal_table em 100,0% (3.117/3.117, 29ª tabela completa) com +3.104 entradas (3.003 textos distintos) em 2 passadas independentes: 135 distintos / 136 entry_ids corrigidos e harmonizados (Jardim de Aberrações, Guardião de Bestas, Planície Salina, Canhão de Montes de Sal, garum de barbatana salgada, saltfins, Pinça Sombria, Salão Notarial, Provações do Navegador, Provação de Misery, Operação Cinza/Buscador da Aurora/Profundidade, Plano de Batalha:*, Minimedalha de Closure, gênero de operadores e USSG, braseiro/placa/navio terrestre/subjugado). Total: 105.720 aprovadas, 71.300 revisadas semanticamente, 0 rascunhos em ui_i18n e table.",
   "packages": {
     "translation": {
-      "fileName": "arknights-ptbr-ak-auto-20261231-130848-8bade0078e5c.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-130848-8bade0078e5c/arknights-ptbr-ak-auto-20261231-130848-8bade0078e5c.zip",
-      "size": 9836689,
-      "sha256": "dc95aafc59f36b4edf9f315032ead1f97f656139046a6c23d6040241de4236b9"
+      "fileName": "arknights-ptbr-ak-auto-20261231-132301-db46f517a7c7.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-132301-db46f517a7c7/arknights-ptbr-ak-auto-20261231-132301-db46f517a7c7.zip",
+      "size": 10053160,
+      "sha256": "8faee3bddb18ed0c866976811d622e01a53f7aca91b144a3185132af61cf917f"
     },
     "bepinex": {
       "fileName": "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-130848-8bade0078e5c/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-132301-db46f517a7c7/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
       "size": 34339235,
       "sha256": "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4"
     },
     "unityLibs": {
       "fileName": "2021.3.39.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-130848-8bade0078e5c/2021.3.39.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-132301-db46f517a7c7/2021.3.39.zip",
       "size": 1691092,
       "sha256": "241633520b0aa252215efca4eced19e3f3c43aaaa083a32f801a65da0461cbb0"
     }
@@ -27,7 +27,7 @@
   "files": {
     "ArknightsPTBR/ArknightsPTBR.Runtime.dll": {
       "size": 104960,
-      "sha256": "03fd1ef8e993f52bde3db8fe28390507ee94b7bcc97d2a49a92020e32d0104d6"
+      "sha256": "f916785e79cdea6875fe5ce8d9854c65a5d66d58ec98ce3a7033cf2a9b789756"
     },
     "ArknightsPTBR/fonts/OFL-BarlowCondensed.txt": {
       "size": 4377,
@@ -46,8 +46,8 @@
       "sha256": "ffed686ebed1acc87854d0fbe9cf42a458c6b332a584f14887a5cf1ddbb7a868"
     },
     "ArknightsPTBR/ptbr-pack.json": {
-      "size": 5785089,
-      "sha256": "fce96225f9e450ee41b60939af128aa387ebec1a3e1bf3d5db0e0c08bbd574d2"
+      "size": 6394775,
+      "sha256": "1544285b9d4c111ebfb5bcf0154f898a188bbec71edf23ae428412ffbd655369"
     },
     "ArknightsPTBR/ptbr-typography.json": {
       "size": 422,
@@ -162,5 +162,5 @@
       "sha256": "074b4a7220a78482e1165e35457906a6f3fd0213edc90ac2aa035b1f31839cf0"
     }
   },
-  "sourceHash": "8bade0078e5c06d7b624859b8186d06e9ade3e66d875bb50ec0a6771899d7ed8"
+  "sourceHash": "db46f517a7c7cdb0db468484457386a65b5adb1c6647b2810ee2bf74a2857c4a"
 }
