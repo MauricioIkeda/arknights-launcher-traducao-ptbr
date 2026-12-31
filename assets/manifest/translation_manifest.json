@@ -1,25 +1,25 @@
 {
   "schemaVersion": 2,
-  "translationVersion": "ak-auto-20261231-051708-39481d954217",
-  "publishedAt": "2026-12-31T05:17:08Z",
+  "translationVersion": "ak-auto-20261231-130848-8bade0078e5c",
+  "publishedAt": "2026-12-31T13:08:48Z",
   "gameVersion": "043.0.0",
-  "releaseNotes": "Fecha skin_table em 100,0% (2.359/2.359, 27a tabela completa): +2.359 entradas (1.591 distintos: 25 marcas/colecoes, 455 usos, 507 descricoes e 604 catalogos de trajes) traduzidas e auditadas em 2 passadas independentes EN x PT-BR (113 distintos / 117 entry_ids corrigidos e harmonizados). Total: 99.697 aprovadas, 65.277 com revisao semantica verificada, 0 drafts em ui_i18n e table.",
+  "releaseNotes": "Fecha sandbox_perm_table (Algoritmo de Recuperacao — Tales Within the Sand) em 100,0% (3.480/3.480, 28a tabela completa): +2.919 entradas (2.121 distintos) traduzidas e auditadas em 2 passadas independentes EN x PT-BR (82 distintos / 92 entry_ids corrigidos e harmonizados). Marco historico: 102.616 aprovadas, 68.196 com revisao semantica verificada, 0 drafts em ui_i18n e table.",
   "packages": {
     "translation": {
-      "fileName": "arknights-ptbr-ak-auto-20261231-051708-39481d954217.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-051708-39481d954217/arknights-ptbr-ak-auto-20261231-051708-39481d954217.zip",
-      "size": 9695279,
-      "sha256": "c3a71f8a703c031f54eb99c92e0e9ec7b0ee246ead8b9cd4d4cc123563a9b132"
+      "fileName": "arknights-ptbr-ak-auto-20261231-130848-8bade0078e5c.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-130848-8bade0078e5c/arknights-ptbr-ak-auto-20261231-130848-8bade0078e5c.zip",
+      "size": 9836689,
+      "sha256": "dc95aafc59f36b4edf9f315032ead1f97f656139046a6c23d6040241de4236b9"
     },
     "bepinex": {
       "fileName": "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-051708-39481d954217/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-130848-8bade0078e5c/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
       "size": 34339235,
       "sha256": "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4"
     },
     "unityLibs": {
       "fileName": "2021.3.39.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-051708-39481d954217/2021.3.39.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-130848-8bade0078e5c/2021.3.39.zip",
       "size": 1691092,
       "sha256": "241633520b0aa252215efca4eced19e3f3c43aaaa083a32f801a65da0461cbb0"
     }
@@ -27,7 +27,7 @@
   "files": {
     "ArknightsPTBR/ArknightsPTBR.Runtime.dll": {
       "size": 104960,
-      "sha256": "4842da358d1913762ca83a5b3df351795b1a25a046faaaef14ee50a09056f4fb"
+      "sha256": "03fd1ef8e993f52bde3db8fe28390507ee94b7bcc97d2a49a92020e32d0104d6"
     },
     "ArknightsPTBR/fonts/OFL-BarlowCondensed.txt": {
       "size": 4377,
@@ -46,8 +46,8 @@
       "sha256": "ffed686ebed1acc87854d0fbe9cf42a458c6b332a584f14887a5cf1ddbb7a868"
     },
     "ArknightsPTBR/ptbr-pack.json": {
-      "size": 5354897,
-      "sha256": "c002bfc39e4b3077e7d121b72641a226e222747e273db1fd630e51a0d95de4d9"
+      "size": 5785089,
+      "sha256": "fce96225f9e450ee41b60939af128aa387ebec1a3e1bf3d5db0e0c08bbd574d2"
     },
     "ArknightsPTBR/ptbr-typography.json": {
       "size": 422,
@@ -162,5 +162,5 @@
       "sha256": "074b4a7220a78482e1165e35457906a6f3fd0213edc90ac2aa035b1f31839cf0"
     }
   },
-  "sourceHash": "39481d9542177e143ac4367f538d266e913fbfb4ba44a5089c0c4803b940e809"
+  "sourceHash": "8bade0078e5c06d7b624859b8186d06e9ade3e66d875bb50ec0a6771899d7ed8"
 }
