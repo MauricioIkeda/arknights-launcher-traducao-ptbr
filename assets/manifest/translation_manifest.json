@@ -1,25 +1,25 @@
 {
   "schemaVersion": 2,
-  "translationVersion": "ak-auto-20261231-132301-db46f517a7c7",
-  "publishedAt": "2026-12-31T13:23:01Z",
+  "translationVersion": "ak-auto-20261231-135504-1fa3157f63c4",
+  "publishedAt": "2026-12-31T13:55:04Z",
   "gameVersion": "043.0.0",
-  "releaseNotes": "Fecha medal_table em 100,0% (3.117/3.117, 29ª tabela completa) com +3.104 entradas (3.003 textos distintos) em 2 passadas independentes: 135 distintos / 136 entry_ids corrigidos e harmonizados (Jardim de Aberrações, Guardião de Bestas, Planície Salina, Canhão de Montes de Sal, garum de barbatana salgada, saltfins, Pinça Sombria, Salão Notarial, Provações do Navegador, Provação de Misery, Operação Cinza/Buscador da Aurora/Profundidade, Plano de Batalha:*, Minimedalha de Closure, gênero de operadores e USSG, braseiro/placa/navio terrestre/subjugado). Total: 105.720 aprovadas, 71.300 revisadas semanticamente, 0 rascunhos em ui_i18n e table.",
+  "releaseNotes": "Conclui 100% de uniEquipName (890/890) e missionList.desc (942/942) em uniequip_table (1.832/2.722, 67,3%) com +1.748 entradas (1.736 distintos) em 2 passadas independentes: 177 distintos / 178 entry_ids corrigidos e harmonizados (Conclua a Campanha Principal, no Ambiente Padrão, plurais de classes e Operadores de Suporte, não permita que, surtos de Necrose, corpo a corpo, Conjuradores Seniores, Máquina(s) de Escrever, dano elemental/habilidade em minúscula, Thorns the Lodestar, Conjunto de Cuidados com a Cauda, Aves-Feras, Os Dias Desgastados até o Silêncio, O Futuro Delas). Total: 107.468 aprovadas, 73.048 revisadas semanticamente, 0 rascunhos em ui_i18n e table.",
   "packages": {
     "translation": {
-      "fileName": "arknights-ptbr-ak-auto-20261231-132301-db46f517a7c7.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-132301-db46f517a7c7/arknights-ptbr-ak-auto-20261231-132301-db46f517a7c7.zip",
-      "size": 10053160,
-      "sha256": "8faee3bddb18ed0c866976811d622e01a53f7aca91b144a3185132af61cf917f"
+      "fileName": "arknights-ptbr-ak-auto-20261231-135504-1fa3157f63c4.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-135504-1fa3157f63c4/arknights-ptbr-ak-auto-20261231-135504-1fa3157f63c4.zip",
+      "size": 10096733,
+      "sha256": "e52fc865a0bbd40531157da3358dc6c90236fe27a19f0f27f2952628715d796d"
     },
     "bepinex": {
       "fileName": "BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-132301-db46f517a7c7/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-135504-1fa3157f63c4/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip",
       "size": 34339235,
       "sha256": "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4"
     },
     "unityLibs": {
       "fileName": "2021.3.39.zip",
-      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-132301-db46f517a7c7/2021.3.39.zip",
+      "url": "https://github.com/MauricioIkeda/arknights-ptbr-releases/releases/download/ak-auto-20261231-135504-1fa3157f63c4/2021.3.39.zip",
       "size": 1691092,
       "sha256": "241633520b0aa252215efca4eced19e3f3c43aaaa083a32f801a65da0461cbb0"
     }
@@ -27,7 +27,7 @@
   "files": {
     "ArknightsPTBR/ArknightsPTBR.Runtime.dll": {
       "size": 104960,
-      "sha256": "f916785e79cdea6875fe5ce8d9854c65a5d66d58ec98ce3a7033cf2a9b789756"
+      "sha256": "15ae5af8fefe99eb2ea0744ff82b7259a878262e7f8ae85d141d0e749f3302c5"
     },
     "ArknightsPTBR/fonts/OFL-BarlowCondensed.txt": {
       "size": 4377,
@@ -46,8 +46,8 @@
       "sha256": "ffed686ebed1acc87854d0fbe9cf42a458c6b332a584f14887a5cf1ddbb7a868"
     },
     "ArknightsPTBR/ptbr-pack.json": {
-      "size": 6394775,
-      "sha256": "1544285b9d4c111ebfb5bcf0154f898a188bbec71edf23ae428412ffbd655369"
+      "size": 6669179,
+      "sha256": "4e0ca9b0a09e11d37eee6dcee0aa981bf8ac61c281cc2506d10a3db9cbbf80c9"
     },
     "ArknightsPTBR/ptbr-typography.json": {
       "size": 422,
@@ -162,5 +162,5 @@
       "sha256": "074b4a7220a78482e1165e35457906a6f3fd0213edc90ac2aa035b1f31839cf0"
     }
   },
-  "sourceHash": "db46f517a7c7cdb0db468484457386a65b5adb1c6647b2810ee2bf74a2857c4a"
+  "sourceHash": "1fa3157f63c48c8356d39eb8c3f5daff052285f33a40723a2e60db7a3e80fa02"
 }
